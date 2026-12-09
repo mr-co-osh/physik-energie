@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Treibhaus-Labor · Energie</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tabs a { font: 700 15px var(--f-text); text-decoration: none; padding: 9px 14px; border-radius: 999px; min-height: 42px; display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--line); color: var(--text); background: var(--surface); }
+  .tabs a[aria-current="page"] { border-color: var(--blue); background: var(--blue); color: #fff; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tabs a[aria-current="page"] { color: #0B1824; } }
+  :root[data-theme="dark"] .tabs a[aria-current="page"] { color: #0B1824; }
+  .tabs i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); display: inline-block; }
+  .lab { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 880px) { .lab { grid-template-columns: 1fr; } }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .panel h2 { font-size: 22px; }
+  .panel h3 { font-size: 17px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+  .scene { width: 100%; height: auto; display: block; border-radius: 12px; background: #DCEBF7; }
+  .ctrl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; }
+  .ctrl label { font-weight: 700; color: var(--ink); }
+  .ctrl output { font-weight: 700; color: var(--blue); font-variant-numeric: tabular-nums; }
+  .ctrl input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--blue); height: 32px; }
+  .ctrl .sw { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; }
+  .nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+  .num { background: var(--bg); border-radius: 10px; padding: 10px 12px; }
+  .num b { display: block; font-size: 24px; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .num span { font-size: 13px; color: var(--muted); }
+  .num.eta b { color: var(--green-d); }
+  .flow svg { width: 100%; height: auto; display: block; }
+  .flow text { fill: var(--ink); font: 700 13px var(--f-text); }
+  .flow text.in, .flow text.ind { fill: #1f1f1f; }
+  .flow .box { stroke: #1f1f1f; }
+  .flow .box { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+  .note { font-size: 14px; color: var(--muted); }
+  .duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px; align-items: start; }
+  .panel h4 { font-size: 15px; color: var(--ink); margin: 0; }
+  .panel h3, .panel h2, .panel p { margin: 0; }
+  .panel ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+  table.pc { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  table.pc th, table.pc td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  table.pc th { font-size: 15px; }
+  table.pc th:first-child { color: var(--green-d); } table.pc th:last-child { color: var(--bad); }
+  table.pc td:first-child { border-right: 1px solid var(--line); }
+  /* Energieumwandlungskette: Energien in Pfeilen, Wandler in Kästen */
+  .kette-extra { font-size: 14px; color: var(--muted); }
+  /* Aufbau: Bild, Regler + Kennzahlen, Auswahl, ein Bereich */
+  .main .scene { max-width: 940px; margin: 0 auto; }
+  .under { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 12px 18px; align-items: center; }
+  @media (max-width: 760px) { .under { grid-template-columns: 1fr; } }
+  .ctrls { display: flex; flex-direction: column; gap: 12px; }
+  .views { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); align-items: end; gap: 0 4px; padding-top: 10px; border-bottom: 2px solid var(--blue); }
+  .views button[hidden] { display: none; }
+  .views button { font: 600 14px/1.2 var(--f-text); padding: 6px 6px; min-height: 44px; border: 1.5px solid var(--line); border-bottom: 0; border-radius: 10px 10px 0 0; background: var(--bg); color: var(--muted); cursor: pointer; text-align: center; }
+  .views button:hover { color: var(--blue); }
+  .views button[aria-pressed="true"] { font-weight: 700; font-size: 16px; letter-spacing: .01em; min-height: 54px; background: var(--surface); color: var(--blue); border: 2px solid var(--blue); border-bottom: 0; margin-bottom: -2px; padding-bottom: 8px; position: relative; z-index: 1; }
+  .views button[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 4px; background: var(--surface); }
+  @media (max-width: 600px) { .views { gap: 0 2px; } .views button { font-size: 12px; padding: 4px 2px; hyphens: auto; } .views button[aria-pressed="true"] { font-size: 13.5px; } }
+  .view { display: flex; flex-direction: column; gap: 10px; border: 2px solid var(--blue); border-top: 0; border-radius: 0 0 12px 12px; padding: 14px; margin-top: -12px; }
+  .main [hidden] { display: none !important; }
+  .view .flow { width: 100%; overflow-x: auto; }
+  .view .flow svg.fluss { margin: 0 auto; }
+  .view .legend { justify-content: center; }
+  .flow svg.fluss { max-width: 100%; height: auto; display: block; }
+
+  .view ol li::marker { font-weight: 700; color: var(--blue); }
+  .view ol strong { color: var(--ink); }
+  .view ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; max-width: 75ch; }
+  .view table.pc { max-width: 900px; }
+  /* Bauteil-Leiste */
+    .parts-head { font-size: 14px; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips button { font: 600 14px var(--f-text); padding: 6px 11px; min-height: 36px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--bg); color: var(--text); cursor: pointer; }
+  .chips button[aria-pressed="true"] { background: #E8742C; border-color: #E8742C; color: #fff; }
+  .partinfo { background: var(--bg); border-left: 4px solid #E8742C; border-radius: 6px; padding: 10px 12px; font-size: 15px; }
+  .partinfo:empty { display: none; }
+  @keyframes pulse { 0%, 100% { stroke-opacity: 1; stroke-width: 4; } 50% { stroke-opacity: .45; stroke-width: 7; } }
+  #scene .hl { fill: rgba(232, 116, 44, .12); stroke: #E8742C; animation: pulse 1.2s ease-in-out infinite; }
+  /* Szenen-Animationen */
+  #scene .lb { font: 700 11px var(--f-text); fill: #10324D; }
+  #scene .ls { font: 700 9.5px var(--f-text); fill: #10324D; }
+  #scene .lw { fill: #fff; }
+  @keyframes kwdash { to { stroke-dashoffset: -32; } }
+  #scene .fl { stroke-dasharray: 10 6; animation: kwdash 1.2s linear infinite; }
+  #scene .wire { stroke-dasharray: 3 13; stroke-linecap: round; animation: kwdash .7s linear infinite; }
+  @keyframes gustmove { to { stroke-dashoffset: -100; } }
+  #scene .gust { stroke-dasharray: 40 60; animation: gustmove 1s linear infinite; }
+  @keyframes spin { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.12); } }
+  #scene .spin { transform-box: fill-box; transform-origin: center; animation: spin .5s linear infinite; }
+  @keyframes swim { 0% { transform: translate(0, 0); } 20% { transform: translate(-34px, -9px); } 40% { transform: translate(-68px, -19px); } 60% { transform: translate(-102px, -29px); } 80%, 100% { transform: translate(-136px, -39px); } }
+  #scene .swim { animation: swim 6s steps(1, end) infinite; }
+  @keyframes bub { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-70px); opacity: 0; } }
+  #scene .bub { animation: bub 2.4s linear infinite; }
+  @keyframes pist { 50% { transform: translateY(5px); } }
+  #scene .piston { animation: pist .3s linear infinite; }
+  @keyframes haze { 50% { opacity: .25; } }
+  #scene .haze { animation: haze 1s ease-in-out infinite; }
+  @keyframes flick { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.82); } }
+  #scene .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flick .45s ease-in-out infinite; }
+  @keyframes rise { 0% { transform: translate(0, 0) scale(.6); opacity: .85; } 100% { transform: translate(-14px, -70px) scale(1.7); opacity: 0; } }
+  #scene .puff { transform-box: fill-box; transform-origin: center; animation: rise 4.5s linear infinite; }
+  @keyframes slide { to { transform: translateY(10px); } }
+  #scene .stripes { animation: slide .35s linear infinite; }
+  @keyframes drop { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(26px); opacity: .2; } }
+  #scene .drop { animation: drop .9s linear infinite; }
+  @media (prefers-reduced-motion: reduce) { #scene * { animation: none !important; } }
+  .ds { font-size: 14px; color: var(--muted); }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
+
+  .tabs a.star { color: var(--green-d); }
+  .tabs a.star[aria-current="page"] { color: #fff; background: var(--green-d); border-color: var(--green-d); }
+  .scene { background: #0E1F33; }
+  .scene text { font-family: var(--f-text); font-weight: 700; }
+  .stops { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); grid-column: 1 / -1; }
+  .hint { font-size: 15px; color: var(--muted); margin: 0; }
+  .panel[hidden] { display: none; }
+  .partinfo { background: var(--bg); border-left: 4px solid #E8742C; border-radius: 6px; padding: 10px 12px; font-size: 15px; margin: 0; }
+  @keyframes pulse { 0%, 100% { stroke-opacity: 1; stroke-width: 4; } 50% { stroke-opacity: .45; stroke-width: 7; } }
+  #scene .hl { fill: rgba(232, 116, 44, .12); stroke: #E8742C; stroke-width: 4; }
+  @media (prefers-reduced-motion: no-preference) { #scene .hl { animation: pulse 1.2s ease-in-out infinite; } }
+  #fluss text { fill: var(--ink); font: 700 13px var(--f-text); }
+  #fluss text.w { fill: #1f1f1f; }
+  #fluss .box { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+  #ob button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .wip { padding: 30px; text-align: center; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="band band-mini"><div class="wrap"><a class="back" href="./">← Energie</a><h1>Treibhaus-Labor</h1></div></header>
+<main class="wrap" style="display:flex;flex-direction:column;gap:18px">
+  <section class="page-intro">
+    <p>Was passiert mit dem Sonnenlicht, wenn es auf die Erde trifft? Und warum ist es auf der Erde nicht eiskalt? Verändere die Einstellungen und beobachte die Temperatur.</p>
+    <nav class="tabs" aria-label="Bereich wählen">
+      <a href="#rueck" data-t="rueck">Rückstrahlung</a>
+      <a href="#treibhaus" data-t="treibhaus">Treibhauseffekt</a>
+      <a href="#eis" data-t="eis" class="star">★ Eis schmilzt</a>
+    </nav>
+  </section>
+  <section class="panel main" id="p-lab">
+    <svg class="scene" id="scene" viewBox="0 0 940 440" role="img" aria-labelledby="sc-t">
+      <title id="sc-t">Sonne, Luftschicht mit Treibhausgasen und Erdoberfläche</title>
+      <defs>
+        <marker id="ho" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#F59A3A"/></marker>
+        <marker id="hr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#D64541"/></marker>
+      </defs>
+      <rect width="940" height="120" fill="#0E1F33"/>
+      <g fill="#fff" opacity=".7"><circle cx="300" cy="30" r="1.5"/><circle cx="420" cy="70" r="1.2"/><circle cx="610" cy="25" r="1.5"/><circle cx="760" cy="80" r="1.2"/><circle cx="880" cy="40" r="1.5"/><circle cx="520" cy="95" r="1"/><circle cx="220" cy="100" r="1"/></g>
+      <text x="905" y="105" text-anchor="end" fill="#BFD3E6" font-size="15">Weltall</text>
+      <circle cx="80" cy="60" r="42" fill="#FFC83D"/><text x="80" y="66" text-anchor="middle" font-size="15" fill="#5A3B00">Sonne</text>
+      <rect y="120" width="940" height="140" fill="#CFE2F3"/>
+      <rect y="260" width="940" height="80" fill="#E8F1F9"/>
+      <text x="905" y="145" text-anchor="end" fill="#1F6FB2" font-size="15">Luft mit Treibhausgasen</text>
+      <g id="mol"></g>
+      <rect y="340" width="940" height="100" fill="#6BAA5E" id="boden"/><rect y="340" width="940" height="6" fill="#4E8C45" id="kante"/>
+      <g id="eisG" style="display:none"><rect y="336" height="104" width="300" fill="#F4F7FA" id="eis-r"/><rect y="336" height="6" width="300" fill="#C9D6E2" id="eis-k"/><text x="20" y="400" fill="#0E3B5C" font-size="15" id="eis-t">Eis und Schnee</text></g>
+      <text x="20" y="425" fill="#fff" font-size="15" id="boden-t">Erdoberfläche</text>
+      <g id="statisch"></g>
+      <g id="pakete"></g>
+      <g id="hl"></g>
+      <g transform="translate(870,250)">
+        <rect x="-9" y="0" width="18" height="86" rx="9" fill="#fff" stroke="#0E3B5C" stroke-width="2"/>
+        <rect x="-4" id="th-fill" y="40" width="8" height="46" fill="#D64541"/>
+        <circle cy="86" r="13" fill="#D64541" stroke="#0E3B5C" stroke-width="2"/>
+        <rect x="-72" y="-36" width="90" height="28" rx="6" fill="#0E3B5C"/>
+        <text x="-27" y="-16" text-anchor="middle" fill="#fff" font-size="16" id="th-txt">+15 °C</text>
+      </g>
+    </svg>
+    <div class="under">
+      <div class="ctrls">
+        <div class="ctrl" data-mode="rueck">
+          <label>Oberfläche</label><output id="ob-o">Erde im Mittel</output>
+          <div class="sw chips" id="ob"></div>
+        </div>
+        <div class="ctrl" data-mode="eis">
+          <label for="gas2">Treibhausgase</label><output id="gas2-o">natürlich</output>
+          <input type="range" id="gas2" min="0" max="3" step="1" value="1">
+          <div class="stops" aria-hidden="true"><span>ohne</span><span>natürlich</span><span>heute</span><span>mehr</span></div>
+          <label class="sw" style="font-weight:700;align-items:center;gap:8px;min-height:40px"><input type="checkbox" id="rk" checked style="width:22px;height:22px;accent-color:var(--green-d)"> Eis schmilzt mit (Rückkopplung)</label>
+        </div>
+        <div class="ctrl" data-mode="treibhaus">
+          <label for="gas">Treibhausgase</label><output id="gas-o">natürlich</output>
+          <input type="range" id="gas" min="0" max="3" step="1" value="1" list="gas-l">
+          <div class="stops" aria-hidden="true"><span>ohne</span><span>natürlich</span><span>heute</span><span>mehr</span></div>
+        </div>
+      </div>
+      <div class="nums">
+        <div class="num"><b id="n-t">+15 °C</b><span id="n-t-l">mittlere Temperatur an der Oberfläche</span></div>
+        <div class="num"><b id="n-a">30 %</b><span>Sonnenlicht zurückgeworfen</span></div>
+        <div class="num"><b id="n-r">39 %</b><span id="n-r-l">Wärmestrahlung zur Erde zurück</span></div>
+      </div>
+    </div>
+    <p class="hint" id="hint"></p>
+    <div class="views" style="--n:4"><button type="button" aria-pressed="false" data-v="bauteile">Was ist was?</button><button type="button" aria-pressed="false" data-v="fluss">Energiefluss</button><button type="button" aria-pressed="false" data-v="steck">Steckbrief</button><button type="button" aria-pressed="false" data-v="grenzen">Modellgrenzen</button></div>
+    <div class="view" id="v-bauteile" hidden>
+      <p class="parts-head">Tippe einen Begriff an. Er wird im Bild markiert.</p>
+      <div class="chips" id="teile"></div>
+      <p class="partinfo" id="partinfo" aria-live="polite"></p>
+    </div>
+    <div class="view" id="v-fluss" hidden>
+      <div class="flow"><svg class="fluss" id="fluss" viewBox="0 0 720 300" role="img" aria-label="Energieflussdiagramm Strahlungshaushalt"></svg></div>
+      <p id="fluss-n" style="margin:0"></p>
+      <p class="note">Alle Werte in Prozent des Sonnenlichts, das die Erde erreicht. Sonnenlicht orange, Wärmestrahlung rot.</p>
+    </div>
+    <div class="view" id="v-steck" hidden>
+      <ol>
+        <li>Die <strong>Sonne</strong> strahlt <strong>Strahlungsenergie</strong> (Sonnenlicht) zur Erde.</li>
+        <li>Etwa 30 % werden an hellen Flächen, Wolken, Eis und Schnee <strong>zurückgeworfen</strong> und gehen zurück ins Weltall.</li>
+        <li>Der Rest wird von der <strong>Erdoberfläche</strong> absorbiert und in <strong>thermische Energie</strong> umgewandelt.</li>
+        <li>Die warme Erdoberfläche gibt Energie als <strong>Wärmestrahlung</strong> ab.</li>
+        <li><strong>Treibhausgase</strong> (Wasserdampf, CO₂, Methan) lassen das Sonnenlicht durch. Die Wärmestrahlung nehmen sie auf und strahlen sie in alle Richtungen wieder ab – ein Teil kommt zurück zur Erde.</li>
+        <li>Mehr Treibhausgase: Mehr Wärmestrahlung kommt zurück. Die Erde wird wärmer, bis sie wieder so viel Energie abgibt, wie sie aufnimmt.</li>
+      </ol>
+      <p class="note">Im Unterricht: DS 10 · Blatt 10B</p>
+    </div>
+    <div class="view" id="v-grenzen" hidden>
+      <ol>
+        <li>Die Luft ist hier <strong>eine Schicht</strong>. In Wirklichkeit nimmt jede Höhe der Atmosphäre etwas Wärmestrahlung auf.</li>
+        <li><strong>Keine Wolken, kein Tag und keine Nacht, keine Jahreszeiten:</strong> Alle Werte gelten für die ganze Erde im Mittel.</li>
+        <li>Die <strong>Lichtpakete</strong> zeigen nur die Richtung. Ihre Zahl und Größe sind nicht maßstabsgerecht.</li>
+        <li>Die Temperatur stellt sich hier in Sekunden ein. In Wirklichkeit speichern die Meere viel Energie, und die Erwärmung dauert Jahrzehnte.</li>
+        <li>★ Die <strong>Eis-Rückkopplung</strong> ist hier stärker als in Wirklichkeit, damit man sie gut sieht.</li>
+        <li>„Wenn die ganze Erde so wäre“ ist ein Gedankenexperiment. Die Zahlen sind gerundete Richtwerte.</li>
+      </ol>
+    </div>
+    <p class="note">Werte sind gerundete Richtwerte aus einem einfachen Modell: eine Luftschicht, keine Wolken, keine Jahreszeiten, die ganze Erde gemittelt.</p>
+  </section>
+  <section class="panel" id="p-andere" hidden><p class="wip">Dieser Bereich folgt.</p></section>
+</main>
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg', SIGMA = 5.67e-8, S4 = 340;
+  var STUFEN = [{n: 'ohne', e: 0}, {n: 'natürlich', e: 0.78}, {n: 'heute', e: 0.80}, {n: 'mehr', e: 0.84}];
+  var HINT = ['Ohne Treibhausgase geht die ganze Wärmestrahlung ins Weltall. Die Erde wäre im Mittel etwa −18 °C kalt.',
+              'Die Treibhausgase der Natur (vor allem Wasserdampf und CO₂) schicken einen Teil der Wärmestrahlung zur Erde zurück. So wird es im Mittel etwa +15 °C warm.',
+              'Heute gibt es durch Kraftwerke, Verkehr und Heizungen mehr CO₂ in der Luft. Die Erde ist schon gut 1 °C wärmer geworden.',
+              'Noch mehr Treibhausgase: Noch mehr Wärmestrahlung kommt zurück, und die Temperatur steigt weiter.'];
+  var OB = [{n: 'Neuschnee', a: 0.85, f: '#F4F7FA', k: '#C9D6E2', d: 1}, {n: 'Meereis', a: 0.60, f: '#D5E3EE', k: '#A9C1D6', d: 1}, {n: 'Wüste', a: 0.35, f: '#E3C27A', k: '#C9A257', d: 1},
+            {n: 'Wald', a: 0.12, f: '#2F6B3A', k: '#1F4F28', d: 0}, {n: 'offenes Meer', a: 0.06, f: '#1D4E7A', k: '#123A5E', d: 0}, {n: 'Erde im Mittel', a: 0.30, f: '#6BAA5E', k: '#4E8C45', d: 0}];
+  var HINT_R = {'Neuschnee': 'Neuschnee wirft fast alles Licht zurück – wie die Dose mit Alufolie. Wäre die ganze Erde verschneit, wäre es bitterkalt.',
+    'Meereis': 'Eis wirft gut die Hälfte des Sonnenlichts zurück. Es bleibt wenig Energie, um die Oberfläche zu erwärmen.',
+    'Wüste': 'Heller Sand wirft etwa ein Drittel zurück, den Rest absorbiert er.',
+    'Wald': 'Dunkler Wald absorbiert fast alles Licht – wie die schwarze Dose. Die absorbierte Strahlungsenergie wird zu thermischer Energie.',
+    'offenes Meer': 'Das dunkle Meer absorbiert fast das ganze Sonnenlicht. Wo Eis schmilzt und Meer zum Vorschein kommt, wird viel mehr Energie absorbiert.',
+    'Erde im Mittel': 'Im Mittel wirft die Erde etwa 30 % des Sonnenlichts zurück: Wolken, Eis und Schnee hell, Meer und Wald dunkel.'};
+  var modus = 'treibhaus', ob = 5, st2 = 1, eisF = 0.2, rkAn = true, K = 0.02;
+  function albEis() { return 0.25 + 0.25 * eisF; }
+  function fZiel(t) { return rkAn ? Math.max(0, Math.min(0.4, 0.2 - K * (t - 14.9))) : 0.2; }
+  var alb = 0.30, st = 1, eps = STUFEN[1].e;
+  var T = gleich(eps), ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function gleich(e) { return Math.pow((1 - alb) * S4 / (SIGMA * (1 - e / 2)), 0.25) - 273.15; }
+  function el(tag, at, p) { var x = document.createElementNS(NS, tag); for (var k in at) x.setAttribute(k, at[k]); (p || pak).appendChild(x); return x; }
+  var pak = document.getElementById('pakete'), molG = document.getElementById('mol');
+  // feste Molekülplätze (in der Luftschicht, frei von Beschriftungen)
+  var PL = [[200,200],[360,165],[520,215],[650,185],[760,170],[300,240],[440,190],[580,240],[700,225],[120,180],[250,160],[480,240],[620,150],[160,235],[400,225],[540,170],[740,245],[100,240]];
+  var mols = [];
+  PL.forEach(function (p) {
+    var g = el('g', {transform: 'translate(' + p[0] + ',' + p[1] + ')'}, molG);
+    el('circle', {r: 7}, g); el('circle', {cx: -11, r: 5}, g); el('circle', {cx: 11, r: 5}, g);
+    g.setAttribute('fill', '#6B7C8F'); mols.push({g: g, x: p[0], y: p[1], glow: 0});
+  });
+  function molAnzahl() { return Math.round(eps / 0.84 * PL.length); }
+  function zeigeMol() { var n = molAnzahl(); mols.forEach(function (m, i) { m.g.style.display = i < n ? '' : 'none'; }); }
+  function txt(t) { return (t >= 0 ? '+' : '−') + Math.abs(t).toFixed(0) + ' °C'; }
+  function update() {
+    var r = modus === 'rueck';
+    var e2 = modus === 'eis';
+    alb = r ? OB[ob].a : e2 ? albEis() : 0.30; eps = r ? STUFEN[1].e : e2 ? STUFEN[st2].e : STUFEN[st].e;
+    document.getElementById('gas2-o').textContent = STUFEN[st2].n;
+    document.getElementById('eisG').style.display = e2 ? '' : 'none';
+    document.querySelectorAll('.ctrl[data-mode]').forEach(function (c) { c.hidden = c.dataset.mode !== modus; });
+    document.getElementById('gas-o').textContent = STUFEN[st].n;
+    document.getElementById('ob-o').textContent = OB[ob].n;
+    document.querySelectorAll('#ob button').forEach(function (b, i) { b.setAttribute('aria-pressed', i === ob); });
+    var bo = r ? OB[ob] : OB[5];
+    document.getElementById('boden').setAttribute('fill', bo.f); document.getElementById('kante').setAttribute('fill', bo.k); document.getElementById('boden-t').setAttribute('fill', bo.d ? '#0E3B5C' : '#fff');
+    document.getElementById('boden-t').textContent = r ? OB[ob].n : e2 ? 'Meer und Land' : 'Erdoberfläche';
+    document.getElementById('boden-t').setAttribute('x', e2 ? 320 : 20);
+    if (e2) { document.getElementById('boden').setAttribute('fill', '#2F6B5A'); document.getElementById('kante').setAttribute('fill', '#1F4F40'); }
+    document.getElementById('n-a').textContent = Math.round(alb * 100) + ' %';
+    document.getElementById('n-r').textContent = r ? Math.round((1 - alb) * 100) + ' %' : e2 ? Math.round(eisF / 0.2 * 100) + ' %' : Math.round(eps / 2 * 100) + ' %';
+    document.getElementById('n-r-l').textContent = r ? 'Sonnenlicht absorbiert' : e2 ? 'Eisfläche (heute = 100 %)' : 'Wärmestrahlung zur Erde zurück';
+    document.getElementById('n-t-l').textContent = r ? 'mittlere Temperatur, wenn die ganze Erde so wäre' : 'mittlere Temperatur an der Oberfläche';
+    document.getElementById('hint').textContent = r ? HINT_R[OB[ob].n] : e2 ? hintEis() : HINT[st];
+    zeigeMol(); statisch();
+    if (!document.getElementById('v-fluss').hidden) fluss();
+  }
+  function hintEis() {
+    if (!rkAn) return 'Ohne Rückkopplung bleibt die Eisfläche gleich. Vergleiche die Temperatur mit und ohne Rückkopplung bei gleich viel Treibhausgasen.';
+    if (eisF < 0.19) return 'Es wird wärmer, Eis schmilzt. Darunter kommt dunkles Meer oder Land zum Vorschein, das mehr Sonnenlicht absorbiert. Dadurch wird es noch wärmer, und noch mehr Eis schmilzt: Die Erwärmung verstärkt sich selbst.';
+    if (eisF > 0.21) return 'Es wird kälter, die Eisfläche wächst. Mehr Sonnenlicht wird zurückgeworfen, und es wird noch kälter. Auch das verstärkt sich selbst.';
+    return 'Erhöhe die Treibhausgase und beobachte die Eisfläche und die Temperatur.';
+  }
+  document.getElementById('gas2').addEventListener('input', function (e) { st2 = +e.target.value; update(); if (ruhig) ruhigEis(); });
+  document.getElementById('rk').addEventListener('change', function (e) { rkAn = e.target.checked; if (!rkAn) eisF = 0.2; update(); if (ruhig) ruhigEis(); });
+  function ruhigEis() { for (var i = 0; i < 300; i++) { T = gleich(eps); eisF = fZiel(T); alb = albEis(); } T = gleich(eps); thermo(); update(); }
+  function eisZeichnen() { var w = Math.round(eisF / 0.2 * 300); ['eis-r', 'eis-k'].forEach(function (id) { document.getElementById(id).setAttribute('width', w); }); document.getElementById('eis-t').style.display = w > 150 ? '' : 'none'; }
+  var obBox = document.getElementById('ob');
+  OB.forEach(function (o, i) { var b = document.createElement('button'); b.type = 'button'; b.textContent = o.n; b.addEventListener('click', function () { ob = i; update(); if (ruhig) { T = gleich(eps); thermo(); } }); obBox.appendChild(b); });
+  function thermo() {
+    document.getElementById('th-txt').textContent = txt(T); document.getElementById('n-t').textContent = txt(T);
+    var h = Math.max(4, Math.min(80, (T + 80) / 120 * 80)); var f = document.getElementById('th-fill');
+    f.setAttribute('y', 86 - h); f.setAttribute('height', h);
+  }
+  document.getElementById('gas').addEventListener('input', function (e) { st = +e.target.value; update(); if (ruhig) { T = gleich(eps); thermo(); } });
+  // ---------- Pakete ----------
+  var P = [];
+  function sonne() {
+    var x = 160 + Math.random() * 420, sx = 110, sy = 70;
+    var len = Math.hypot(x - sx, 340 - sy);
+    P.push({k: 'S', x: sx, y: sy, vx: (x - sx) / len * 220, vy: (340 - sy) / len * 220, e: el('line', {stroke: '#F59A3A', 'stroke-width': 5, 'stroke-linecap': 'round'})});
+  }
+  function waerme(x, y, dir) {
+    var e = el('polyline', {fill: 'none', stroke: '#D64541', 'stroke-width': 3.5, 'stroke-linecap': 'round'});
+    P.push({k: 'W', x: x, y: y, vx: 0, vy: dir * 150, dir: dir, ph: Math.random() * 6, e: e, test: dir < 0 ? 260 - Math.random() * 130 : 9999});
+  }
+  function zeichne(p) {
+    if (p.k === 'S') { var n = 22 / 220; p.e.setAttribute('x1', p.x - p.vx * n); p.e.setAttribute('y1', p.y - p.vy * n); p.e.setAttribute('x2', p.x); p.e.setAttribute('y2', p.y); }
+    else { var pts = []; for (var i = 0; i <= 12; i++) { var yy = p.y - p.dir * i * 2.6; pts.push((p.x + 5 * Math.sin(p.ph + i * 0.9)) + ',' + yy); } p.e.setAttribute('points', pts.join(' ')); }
+  }
+  var tS = 0, tW = 0, last = 0;
+  function schritt(ts) {
+    var dt = Math.min(0.05, (ts - (last || ts)) / 1000); last = ts;
+    // Temperatur nähert sich dem Gleichgewicht
+    T += (gleich(eps) - T) * Math.min(1, dt / 2.5); thermo();
+    if (modus === 'eis') { var alt = Math.round(eisF * 1000); eisF += (fZiel(T) - eisF) * Math.min(1, dt / 3); alb = albEis(); eisZeichnen(); if (Math.round(eisF * 1000) !== alt) { document.getElementById('n-a').textContent = Math.round(alb * 100) + ' %'; document.getElementById('n-r').textContent = Math.round(eisF / 0.2 * 100) + ' %'; document.getElementById('hint').textContent = hintEis(); } }
+    tS += dt; if (tS > 0.16) { tS = 0; sonne(); }
+    var rate = 0.10 * Math.pow(288 / (T + 273.15), 4);   // wärmere Erde strahlt mehr
+    tW += dt; if (tW > rate) { tW = 0; waerme(150 + Math.random() * 640, 338, -1); }
+    for (var i = P.length - 1; i >= 0; i--) {
+      var p = P[i]; p.x += p.vx * dt; p.y += p.vy * dt; if (p.k === 'W') p.ph += dt * 8;
+      var weg = false;
+      if (p.k === 'S' && p.vy > 0 && p.y >= 338) {
+        var aL = alb; if (modus === 'eis') aL = p.x < eisF / 0.2 * 300 ? 0.8 : 0.17;
+        if (Math.random() < aL) { p.vy = -Math.abs(p.vy); p.vx = p.vx * 0.6; } else weg = true;
+      } else if (p.k === 'S' && p.y < -20) weg = true;
+      if (p.k === 'W') {
+        if (p.dir < 0 && p.y <= p.test) {
+          p.test = -9999;
+          if (Math.random() < eps) {               // Treibhausgas nimmt auf und strahlt wieder ab
+            var m = naechstes(p.x, p.y); if (m) m.glow = 0.6;
+            weg = true; if (Math.random() < 0.5) waerme(m ? m.x : p.x, m ? m.y + 12 : p.y, 1); else waerme(m ? m.x : p.x, m ? m.y - 12 : p.y, -1);
+            P[P.length - 1].test = -9999;
+          }
+        }
+        if (p.y < -30 || (p.dir > 0 && p.y >= 338)) weg = true;
+      }
+      if (weg) { p.e.remove(); P.splice(i, 1); } else zeichne(p);
+    }
+    mols.forEach(function (m) { if (m.glow > 0) { m.glow -= dt; m.g.setAttribute('fill', '#D64541'); } else m.g.setAttribute('fill', '#6B7C8F'); });
+    requestAnimationFrame(schritt);
+  }
+  function naechstes(x, y) { var n = molAnzahl(), b = null, bd = 1e9; for (var i = 0; i < n; i++) { var d = Math.abs(mols[i].x - x) + Math.abs(mols[i].y - y) * 0.5; if (d < bd) { bd = d; b = mols[i]; } } return b; }
+  // ---------- ruhige Darstellung (Bewegung reduzieren) ----------
+  function statisch() {
+    var g = document.getElementById('statisch'); g.innerHTML = ''; if (!ruhig) return;
+    function L(x1, y1, x2, y2, c, m, w) { el('line', {x1: x1, y1: y1, x2: x2, y2: y2, stroke: c, 'stroke-width': w || 6, 'marker-end': 'url(#' + m + ')'}, g); }
+    function Wv(x, y1, y2, m) { var d = 'M' + x + ' ' + y1, s = y2 < y1 ? -10 : 10; for (var y = y1; Math.abs(y - y2) > 10; y += 2 * s) d += ' q' + (s < 0 ? 8 : -8) + ' ' + s + ' 0 ' + 2 * s; el('path', {d: d, fill: 'none', stroke: '#D64541', 'stroke-width': 4, 'marker-end': 'url(#' + m + ')'}, g); }
+    L(118, 90, 230, 330, '#F59A3A', 'ho'); L(122, 78, 330, 330, '#F59A3A', 'ho'); L(440, 335, 520, 30, '#F59A3A', 'ho');
+    Wv(600, 335, 30, 'hr'); if (eps > 0) { Wv(650, 335, 195, 'hr'); Wv(690, 205, 330, 'hr'); }
+  }
+  // ---------- Mappe ----------
+  var TEILE = [
+    ['Sonne', 'ellipse', {cx: 80, cy: 60, rx: 52, ry: 52}, 'Sie strahlt Strahlungsenergie ab. Ein kleiner Teil davon erreicht die Erde als Sonnenlicht.'],
+    ['Treibhausgase', 'rect', {x: 70, y: 130, width: 775, height: 125, rx: 14}, 'Wasserdampf, CO₂ und Methan in der Luft. Sie lassen Sonnenlicht durch, nehmen Wärmestrahlung auf und strahlen sie in alle Richtungen wieder ab.'],
+    ['Erdoberfläche', 'rect', {x: 6, y: 344, width: 928, height: 90, rx: 10}, 'Sie absorbiert einen Teil des Sonnenlichts und wird warm. Die warme Oberfläche gibt Wärmestrahlung ab. Helle Flächen werfen viel Licht zurück.'],
+    ['Weltall', 'rect', {x: 230, y: 8, width: 700, height: 104, rx: 12}, 'Dorthin gehen das zurückgeworfene Sonnenlicht und die Wärmestrahlung, die nicht zur Erde zurückkommt.']
+  ];
+  var hl = document.getElementById('hl'), tBox = document.getElementById('teile'), aktiv = -1;
+  TEILE.forEach(function (t, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = t[0]; b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', function () {
+      aktiv = aktiv === i ? -1 : i; hl.innerHTML = '';
+      tBox.querySelectorAll('button').forEach(function (x, j) { x.setAttribute('aria-pressed', String(j === aktiv)); });
+      var pi = document.getElementById('partinfo');
+      if (aktiv < 0) { pi.textContent = ''; return; }
+      var a = Object.assign({'class': 'hl'}, t[2]); el(t[1], a, hl);
+      pi.innerHTML = '<b>' + t[0] + ':</b> ' + t[3];
+    });
+    tBox.appendChild(b);
+  });
+  document.querySelectorAll('.views button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var on = b.getAttribute('aria-pressed') !== 'true';
+      document.querySelectorAll('.views button').forEach(function (x) { x.setAttribute('aria-pressed', String(on && x === b)); document.getElementById('v-' + x.dataset.v).hidden = !(on && x === b); });
+      if (on && b.dataset.v === 'fluss') fluss();
+    });
+  });
+  function fluss() {
+    var f = document.getElementById('fluss'); f.innerHTML = ''; f.setAttribute('viewBox', '0 0 760 400');
+    var z = Math.round(alb * 100), a = 100 - z, W = Math.round(a / (1 - eps / 2)), R = W - a, k = 0.8;
+    var O = '#F59A3A', Rt = '#D64541';
+    function rect(x, y, w, h, c) { if (w > 0 && h > 0) el('rect', {x: x, y: y, width: w, height: h, fill: c, 'shape-rendering': 'crispEdges'}, f); }
+    function kopf(pts, c) { el('polygon', {points: pts.map(function (p) { return p.join(','); }).join(' '), fill: c}, f); }
+    function tx(x, y, t, anchor) { var e = el('text', {x: x, y: y, 'text-anchor': anchor || 'middle'}, f); t.split('\n').forEach(function (l, i) { var ts = el('tspan', {x: x, dy: i ? 16 : 0}, e); ts.textContent = l; }); }
+    var y0 = 150, hz = z * k, ha = a * k, hW = W * k, hR = R * k, ha2 = a * k;
+    // Sonnenlicht
+    rect(20, y0, 120, 100 * k, O); tx(70, y0 - 12, 'Sonnenlicht\n100 %'); f.lastChild.setAttribute('y', y0 - 30);
+    // zurückgeworfen: oberer Teil biegt nach oben ab
+    rect(140, y0, hz, hz, O); rect(140, 70, hz, y0 - 70, O); kopf([[132, 70], [148 + hz, 70], [140 + hz / 2, 44]], O);
+    tx(150 + hz, 82, 'zurückgeworfen\n' + z + ' %', 'start');
+    // absorbiert: unterer Teil weiter zur Erdoberfläche
+    rect(140, y0 + hz, 46, ha, O); kopf([[186, y0 + hz - 8], [186, y0 + hz + ha + 8], [208, y0 + hz + ha / 2]], O);
+    el('rect', {x: 208, y: 120, width: 140, height: 160, rx: 6, 'class': 'box'}, f); tx(278, 206, 'Erdoberfläche');
+    // Wärmestrahlung der Oberfläche
+    rect(348, y0, 100, hW, Rt); kopf([[448, y0 - 8], [448, y0 + hW + 8], [470, y0 + hW / 2]], Rt);
+    tx(409, y0 - 28, 'Wärmestrahlung\n' + W + ' %');
+    el('rect', {x: 470, y: 120, width: 140, height: 160, rx: 6, 'class': 'box'}, f); tx(540, 194, 'Luft mit\nTreibhaus-\ngasen');
+    // ins Weltall
+    rect(610, y0, 40, ha2, Rt); rect(650, 70, ha2, y0 - 70 + ha2, Rt); kopf([[642, 70], [658 + ha2, 70], [650 + ha2 / 2, 44]], Rt);
+    tx(640, 60, 'ins Weltall\n' + a + ' %', 'end'); f.lastChild.setAttribute('y', 50);
+    // zurück zur Erde
+    if (R > 0) {
+      rect(520, 280, hR, 40, Rt); rect(260, 320, 260 + hR, hR, Rt); rect(260, 290, hR, 30, Rt);
+      kopf([[252, 290], [268 + hR, 290], [260 + hR / 2, 282]], Rt);
+      tx(400, 320 + hR + 20, 'zurück zur Erde ' + R + ' %');
+    } else tx(400, 340, 'nichts kommt zurück');
+    var n = document.getElementById('fluss-n');
+    if (n) n.textContent = R > 0 ? 'Die Erdoberfläche strahlt ' + W + ' % ab – mehr, als sie von der Sonne bekommt (' + a + ' %), weil ' + R + ' % als Wärmestrahlung zurückkommen. Ins Weltall gehen insgesamt wieder ' + (z + a) + ' %: Es kommt so viel heraus, wie hineingeht.' : 'Ohne Treibhausgase geht die ganze Wärmestrahlung ins Weltall.';
+  }
+  update(); thermo(); statisch();
+  if (!ruhig) requestAnimationFrame(schritt);
+  // ---------- Reiter ----------
+  function reiter() {
+    var h = (location.hash || '#treibhaus').slice(1); if (['rueck', 'treibhaus', 'eis'].indexOf(h) < 0) h = 'treibhaus';
+    document.querySelectorAll('.tabs a').forEach(function (a) { if (a.dataset.t === h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.getElementById('p-andere').hidden = true;
+    if (modus !== h) { modus = h; if (h === 'eis') eisF = 0.2; update(); if (ruhig) { if (h === 'eis') ruhigEis(); else { T = gleich(eps); thermo(); } } }
+  }
+  addEventListener('hashchange', reiter); reiter();
+})();
+</script>
+<!-- STANDARDS.md Abschnitt 4: Seitenfuß -->
+<style>
+.stdfuss{display:block;clear:both;margin:32px 0 0;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));border-top:1px solid rgba(128,128,128,.35);font:12.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:inherit;text-align:left;position:relative;z-index:1}
+.stdfuss *{box-sizing:border-box}
+.stdfuss p{margin:0 0 8px;max-width:72ch}
+.stdfuss .stdfuss-row{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center}
+.stdfuss .stdfuss-row button{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:5px 0;min-height:30px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.stdfuss .stdfuss-row button::before{content:"";border:4.5px solid transparent;border-left:6px solid currentColor;border-right:0;transition:transform .15s}
+.stdfuss .stdfuss-row button[aria-expanded="true"]::before{transform:rotate(90deg)}
+.stdfuss .stdfuss-row button[aria-expanded="true"]{text-decoration:underline;text-underline-offset:3px}
+.stdfuss .stdfuss-panel{max-width:72ch;margin-top:4px}
+.stdfuss .stdfuss-panel[hidden]{display:none}
+.stdfuss ul{margin:4px 0 8px;padding-left:20px}
+.stdfuss li{margin:3px 0}
+.stdfuss a{color:inherit;text-decoration:underline}
+.stdfuss .stdfuss-hint{opacity:.75;font-size:12px}
+</style>
+<footer class="stdfuss" lang="de">
+<p>Eigenes Unterrichtsmaterial. Kein offizielles Material der Bremer Bildungsbehörde. Dein Fortschritt wird nur in diesem Browser gespeichert.</p>
+<div class="stdfuss-row">
+<button type="button" aria-expanded="false" aria-controls="stdfuss-p1">Datenschutz</button>
+<button type="button" aria-expanded="false" aria-controls="stdfuss-p2">Impressum</button>
+<button type="button" aria-expanded="false" aria-controls="stdfuss-p3">Schriftlizenzen</button>
+</div>
+<div class="stdfuss-panel" id="stdfuss-p1" hidden>
+<ul>
+<li><b>Keine Datensammlung:</b> Diese Seite erhebt keine personenbezogenen Daten. Keine Anmeldung, keine Cookies, kein Tracking, keine Formulare, die Daten verschicken.</li>
+<li><b>Speicherung nur im Browser:</b> Fortschritt und Eingaben werden höchstens im Speicher deines Browsers auf diesem Gerät abgelegt (localStorage) und nicht übertragen. Du kannst sie in den Einstellungen deines Browsers löschen.</li>
+<li><b>Hosting:</b> Die Seite liegt bei GitHub Pages (GitHub, Inc., USA). GitHub verarbeitet beim Aufruf technisch notwendige Daten wie deine IP-Adresse. <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a></li>
+<li><b>Nichts von fremden Servern:</b> Schriften, Skripte und Bilder werden von dieser Seite selbst geladen.</li>
+<li><b>Deine Rechte:</b> Nach der DSGVO hast du das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung sowie auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.</li>
+<li><b>Verantwortlich:</b> siehe Impressum.</li>
+<li><b>Datenschutzbeauftragter:</b> datenschutz nord GmbH, Konsul-Smidt-Straße 88, 28217 Bremen, office@datenschutz-nord.de</li>
+</ul> <a href="datenschutz.html">Ausführliche Fassung</a>
+</div>
+<div class="stdfuss-panel" id="stdfuss-p2" hidden>
+<p><b>Oberschule an der Hermannsburg</b><br>Hermannsburg 32f<br>28259 Bremen<br>E-Mail: 505@schule.bremen.de</p>
+<p>Vertreten durch den Schulleiter Achim Kaschub</p>
+</div>
+<div class="stdfuss-panel" id="stdfuss-p3" hidden>
+<p>Alle Schriften werden von dieser Seite selbst geladen, ohne Verbindung zu Google oder anderen Schriftdiensten. Sie stehen unter der SIL Open Font License 1.1 und wurden nicht verändert.</p>
+<ul><li><b>Carlito</b> – Copyright 2013 The Carlito Project Authors, with Reserved Font Name &quot;Carlito&quot;</li><li><b>Big Shoulders Display</b> – Copyright 2019 The Big Shoulders Project Authors</li><li><b>Big Shoulders Stencil Display</b> – Copyright 2019 The Big Shoulders Project Authors</li><li><b>IBM Plex Sans</b> – Copyright © 2017 IBM Corp. with Reserved Font Name &quot;Plex&quot;</li><li><b>IBM Plex Mono</b> – Copyright © 2017 IBM Corp. with Reserved Font Name &quot;Plex&quot;</li><li><b>Barlow Condensed</b> – Copyright 2017 The Barlow Project Authors</li><li><b>JetBrains Mono</b> – Copyright 2020 The JetBrains Mono Project Authors</li><li><b>Source Sans 3</b> – Copyright 2010-2024 Adobe, with Reserved Font Name &#x27;Source&#x27;. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries.</li></ul>
+<a href="assets/fonts/LIZENZEN.txt" target="_blank" rel="noopener">Vollständiger Lizenztext</a> (öffnet in neuem Tab)
+</div>
+<noscript><style>.stdfuss .stdfuss-panel[hidden]{display:block}.stdfuss .stdfuss-row{display:none}</style></noscript>
+<script>(function(){var b=document.querySelectorAll('.stdfuss-row button');b.forEach(function(x){x.addEventListener('click',function(){var on=x.getAttribute('aria-expanded')!=='true';b.forEach(function(y){y.setAttribute('aria-expanded','false');document.getElementById(y.getAttribute('aria-controls')).hidden=true;});if(on){x.setAttribute('aria-expanded','true');document.getElementById(x.getAttribute('aria-controls')).hidden=false;}});});})();</script>
+</footer>
+<script src="assets/vollbild.js"></script>
+</body>
+</html>

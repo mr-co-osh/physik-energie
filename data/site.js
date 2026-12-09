@@ -66,7 +66,7 @@ window.SITE = {
         { typ: 'zuordnen', titel: 'Erneuerbare zuordnen', kurz: 'Technik und Energieumwandlung', n: 'basis', ein: true, href: 'uebung.html#erneuerbare' },
         { typ: 'quiz', titel: 'Faktencheck', kurz: 'Ist die Quelle glaubwürdig?', n: 'beide', href: 'uebung.html#faktencheck' },
         { typ: 'sim', titel: 'Kraftwerke-Labor: Erneuerbare', kurz: 'Energiefluss und Wirkungsgrad', n: 'beide', open: true, href: 'kraftwerke.html#wind' },
-        { typ: 'extern', titel: 'Treibhauseffekt (PhET)', kurz: 'Simulation der Uni Colorado', n: 'basis', href: 'https://phet.colorado.edu/de/simulations/greenhouse-effect' },
+        { typ: 'sim', titel: 'Treibhaus-Labor', kurz: 'Rückstrahlung, Treibhauseffekt, ★ Eis schmilzt', n: 'beide', open: true, href: 'treibhaus.html#treibhaus' },
         { typ: 'sim', titel: 'Strommix-Planer Bremen', kurz: 'Code aus 12A', n: 'beide', lock: true, href: 'sim/strommix.html' }
       ] },
     { id: 'speichern', phase: 4, ds: 'DS 14', titel: 'Speichern',
