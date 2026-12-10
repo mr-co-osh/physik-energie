@@ -46,7 +46,7 @@ window.LOCKS = {
   "strommix": {
    "name": "Strommix-Planer Bremen",
    "ds": "DS 13",
-   "locked": true,
+   "locked": false,
    "minSig": 2,
    "task": "Arbeitsblatt <b>12A Expertenpuzzle</b>, Wissenscheck 6: Wärmepumpe. Der Strombedarf in kWh ist der Code.",
    "hints": [

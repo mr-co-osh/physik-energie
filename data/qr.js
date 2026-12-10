@@ -26,6 +26,11 @@ window.QR = {
     "ziel": "Check your understanding 10A – Hilfen und Lösungen",
     "url": "cyu/10a.html"
   },
+  "3rcv": {
+    "blatt": "PHY-ENE-13A_STROMMIX_BREMEN",
+    "ziel": "Strommix-Planer Bremen (frei)",
+    "url": "sim/strommix.html"
+  },
   "37nr": {
     "blatt": "PHY-ENE-12A_CYU",
     "ziel": "Check your understanding 12A – Hilfen und Lösungen",
