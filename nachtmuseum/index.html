@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nachts im Energiemuseum</title>
+<style>
+@font-face { font-family: 'Carlito'; src: url('../assets/fonts/Carlito-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Carlito'; src: url('../assets/fonts/Carlito-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Stencil'; src: url('../assets/fonts/sim/big-shoulders-stencil-display-latin-800-normal.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+@font-face { font-family: 'Plan'; src: url('../assets/fonts/sim/IBMPlexMono-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Plan'; src: url('../assets/fonts/sim/IBMPlexMono-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+:root { --nacht: #07182b; --plan: #0b2a4a; --linie: #cfe3f7; --hell: #9cc3e8; --gelb: #ffcf5a; --gruen: #7fe0a0; --rot: #ff7a6b; --text: #d8e6f5; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--nacht); color: var(--text); font: 17px/1.45 Carlito, Calibri, Arial, sans-serif; }
+body { padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0); }
+.wrap { max-width: 1040px; margin: 0 auto; padding-block: 14px 22px; padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); }
+h1, h2 { font-family: Stencil, Carlito, sans-serif; font-weight: 800; letter-spacing: .04em; margin: 0; color: #fff; }
+h1 { font-size: clamp(30px, 6vw, 52px); line-height: 1; }
+h2 { font-size: 26px; }
+button { font: inherit; cursor: pointer; }
+.btn { background: #12385f; color: #fff; border: 1.5px solid var(--hell); border-radius: 10px; padding: 10px 16px; min-height: 44px; font-weight: 700; }
+.btn.go { background: var(--gelb); color: #1b1300; border-color: var(--gelb); }
+.btn:disabled { opacity: .4; cursor: default; }
+.mono { font-family: Plan, ui-monospace, monospace; }
+/* Start */
+#start { display: flex; flex-direction: column; gap: 16px; max-width: 760px; margin: 0 auto; padding-top: 10px; }
+.karte { background: var(--plan); border: 1.5px solid #2c5b88; border-radius: 14px; padding: 16px 18px; }
+.figwahl, .moduswahl { display: flex; gap: 12px; flex-wrap: wrap; }
+.figwahl button, .moduswahl button { background: #0d2f52; border: 2px solid #2c5b88; border-radius: 12px; color: var(--text); padding: 8px 14px; min-height: 64px; display: flex; align-items: center; gap: 10px; }
+.figwahl button[aria-pressed="true"], .moduswahl button[aria-pressed="true"] { border-color: var(--gelb); background: #173f66; }
+.rollen { margin: 6px 0 0; padding-left: 20px; }
+/* Spiel */
+#spiel[hidden], #start[hidden] { display: none; }
+.hud { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; font-size: 15px; }
+.hud .box { border: 1px solid #3d6a96; border-radius: 8px; padding: 5px 10px; background: #0b2440; min-height: 36px; display: flex; align-items: center; gap: 6px; }
+.akku { width: 90px; height: 12px; border: 1px solid #9cc3e8; border-radius: 3px; position: relative; }
+.akku i { position: absolute; left: 1px; top: 1px; bottom: 1px; background: var(--gruen); transition: width .4s; }
+.inv span { display: inline-flex; width: 28px; height: 28px; border: 1px dashed #3d6a96; border-radius: 6px; align-items: center; justify-content: center; font-size: 16px; }
+.inv span.da { border-style: solid; border-color: var(--gelb); }
+.buchst { font-family: Plan, monospace; letter-spacing: .3em; }
+.buhne { position: relative; }
+canvas:focus { outline: none; } canvas:focus-visible { outline: 2px solid var(--gelb); outline-offset: 2px; }
+canvas { width: 100%; height: auto; display: block; border-radius: 12px; background: var(--plan); touch-action: none; }
+.aktion { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); }
+.pad { position: absolute; right: 6px; bottom: 6px; display: grid; grid-template-columns: repeat(3, 34px); grid-template-rows: repeat(3, 34px); gap: 2px; opacity: .7; }
+.pad:hover, .pad:active { opacity: .95; }
+.pad button { background: rgba(18, 56, 95, .8); border: 1px solid var(--hell); border-radius: 8px; color: #fff; font-size: 14px; padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+.leiste { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 8px; font-size: 14px; color: #8fb0d0; }
+#spiel:fullscreen, #spiel:-webkit-full-screen { background: var(--nacht); padding: 10px max(10px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; overflow: auto; }
+#spiel.voll { position: fixed; inset: 0; z-index: 15; background: var(--nacht); padding: 10px max(10px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; overflow: auto; }
+#spiel:fullscreen .buhne, #spiel.voll .buhne { align-self: center; width: min(100%, calc((100vh - 120px) * 5 / 3)); margin-block: auto; }
+#spiel:fullscreen .leiste span:first-child, #spiel.voll .leiste span:first-child { display: none; }
+/* Fenster */
+.fenster { position: fixed; inset: 0; background: rgba(2, 8, 16, .72); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 20; }
+.fenster[hidden] { display: none; }
+.tafel { background: #f4efe2; color: #1d2733; border-radius: 14px; max-width: 640px; width: 100%; max-height: 92vh; overflow: auto; padding: 18px 20px; border: 4px solid #c9b37a; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+.tafel h2 { color: #0e3b5c; font-size: 24px; }
+.tafel .schild { font-family: Plan, monospace; font-size: 13px; color: #6b5a2a; text-transform: uppercase; letter-spacing: .12em; }
+.tafel .zeile { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-top: 14px; }
+.tafel .btn { background: #0e3b5c; border-color: #0e3b5c; }
+.tafel .btn.go { background: #e0a800; border-color: #e0a800; color: #1b1300; }
+.meldung { min-height: 1.4em; font-weight: 700; margin: 10px 0 0; }
+.meldung.falsch { color: #b0332a; } .meldung.richtig { color: #1f7346; }
+.tipp { background: #fff7d6; border-left: 4px solid #e0a800; padding: 8px 10px; margin-top: 10px; border-radius: 4px; }
+/* Zählwerk */
+.zaehler { display: flex; justify-content: center; gap: 6px; margin: 16px 0 6px; }
+.rolle { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.rolle b { display: block; width: 52px; height: 64px; background: #1d2733; color: #fff; font: 600 40px/64px Plan, monospace; text-align: center; border-radius: 6px; box-shadow: inset 0 6px 8px rgba(0,0,0,.6), inset 0 -6px 8px rgba(0,0,0,.6); }
+.rolle button { width: 52px; height: 34px; border-radius: 6px; border: 1px solid #8a7a50; background: #e6dcc0; }
+/* Sortieren */
+.sortliste { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.sortliste li { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; background: #fff; border: 1.5px solid #c9b37a; border-radius: 10px; padding: 8px 10px; }
+.sortliste li small { display: block; color: #5b6670; }
+.sortliste .pf { display: flex; gap: 4px; }
+.sortliste .pf button { width: 40px; height: 40px; border-radius: 8px; border: 1px solid #8a7a50; background: #e6dcc0; font-size: 18px; }
+.marke { display: flex; justify-content: space-between; font: 13px Plan, monospace; color: #6b5a2a; margin-top: 6px; }
+
+/* Saal 2 */
+.efdmini { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.efdmini div { background: #fff; border: 1.5px solid #c9b37a; border-radius: 10px; padding: 8px 10px; font-size: 14px; }
+.balken { display: flex; height: 18px; border-radius: 4px; overflow: hidden; margin: 6px 0 4px; border: 1px solid #555; }
+.balken .l { background: #f59a3a; } .balken .t { background: #e57373; }
+.lampenwahl { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.spiegel { display: block; margin: 12px auto 0; max-width: 100%; height: auto; background: #10263d; border-radius: 10px; touch-action: manipulation; }
+.spiegel .feld { fill: transparent; cursor: pointer; }
+.puzzle { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; width: min(300px, 100%); aspect-ratio: 1; margin: 12px auto 0; background: #6b5a2a; padding: 3px; border-radius: 8px; }
+.puzzle button { padding: 0; border: 0; background: #fff; border-radius: 4px; overflow: hidden; aspect-ratio: 1; width: 100%; }
+.puzzle button svg { display: block; width: 100%; height: 100%; }
+.puzzle .leer { background: transparent; cursor: default; }
+.vorschau { float: right; width: 70px; margin: 0 0 6px 10px; border: 1px solid #c9b37a; border-radius: 4px; filter: blur(1.5px); opacity: .7; }
+
+/* Saal 3 + Tresor */
+.plakate { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 10px; }
+.plakat { background: #1d2733; color: #fff; border-radius: 10px; padding: 10px; border: 3px solid #c9b37a; display: flex; flex-direction: column; gap: 8px; }
+.plakat p { margin: 0; font-size: 15px; } .plakat .film { font: 600 11px Plan, monospace; color: #ffcf5a; letter-spacing: .1em; }
+.plakat .urteil { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+.plakat .urteil button { flex: 1; border-radius: 8px; border: 1.5px solid #9cc3e8; background: #12385f; color: #fff; padding: 6px; font-size: 14px; min-height: 40px; }
+.plakat .urteil button[aria-pressed="true"] { background: #ffcf5a; color: #1b1300; border-color: #ffcf5a; }
+.efdlegen { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 12px; }
+.slot { min-height: 56px; border: 2px dashed #8a7a50; border-radius: 10px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px; font-size: 14px; background: #fff; cursor: pointer; }
+.slot.voll { border-style: solid; border-color: #0e3b5c; font-weight: 700; }
+.slot.wandler { border-radius: 4px; min-width: 110px; }
+.pfeil { font-size: 26px; color: #6b5a2a; text-align: center; }
+.kacheln { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.kacheln button { border-radius: 8px; border: 1.5px solid #8a7a50; background: #e6dcc0; padding: 8px 10px; font-size: 14px; min-height: 40px; }
+.kacheln button[aria-pressed="true"] { background: #ffcf5a; border-color: #e0a800; }
+.kacheln button:disabled { opacity: .35; }
+.wortfeld { font: 600 30px Plan, monospace; letter-spacing: .3em; text-transform: uppercase; width: 8em; text-align: center; padding: 6px; border: 2px solid #0e3b5c; border-radius: 8px; }
+.urkunde { display: block; max-width: 100%; height: auto; margin: 10px auto; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+
+/* Geheimkammer */
+.rohre { display: grid; grid-template-columns: 72px repeat(4, 56px) 96px; grid-template-rows: repeat(3, 56px) 28px; gap: 0; justify-content: center; align-items: center; margin: 14px auto 0; font-size: 13px; max-width: 100%; }
+.rohre .lab { padding: 0 6px; font-weight: 700; }
+@media (max-width: 480px) { .rohre { grid-template-columns: 50px repeat(4, 46px) 64px; grid-template-rows: repeat(3, 46px) 26px; font-size: 11px; } .rohre button { width: 46px; height: 46px; } .rohre .lab { padding: 0 3px; } }
+.rohre button { padding: 0; border: 1px solid #2c5b88; background: #10263d; width: 56px; height: 56px; }
+.rohre svg { display: block; width: 100%; height: 100%; transition: transform .15s; }
+.rohrrahmen { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; }
+/* Fuß */
+.stdfuss { margin-top: 26px; font-size: 13px; color: #8fb0d0; border-top: 1px solid #1e4670; padding-top: 10px; }
+.stdfuss p { margin: 0 0 8px; }
+.stdfuss-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.stdfuss-row button { background: none; border: 1px solid #2c5b88; color: #9cc3e8; border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+.stdfuss-panel { margin-top: 8px; background: #0b2440; border-radius: 8px; padding: 8px 12px; }
+.stdfuss a { color: #9cc3e8; }
+@media (max-width: 700px) { .pad { grid-template-columns: repeat(3, 30px); grid-template-rows: repeat(3, 30px); right: 4px; bottom: 4px; } .aktion { position: static; transform: none; display: block; margin: 10px auto 0; } .aktion[hidden] { display: none; } }
+@media (prefers-reduced-motion: reduce) { .akku i { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="labelbild"><rect width="300" height="300" fill="#fff"/>
+<g id="lab1" font-family="Carlito, Arial, sans-serif">
+<rect x="8" y="8" width="136" height="284" rx="8" fill="#fff" stroke="#0e3b5c" stroke-width="3"/><rect x="8" y="8" width="136" height="34" rx="8" fill="#0e3b5c"/><text x="76" y="31" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">Energielabel</text>
+<text x="76" y="62" text-anchor="middle" font-size="15" font-weight="700" fill="#1d2733">Kühlschrank A</text>
+<g font-size="12" font-weight="700" fill="#fff"><rect x="18" y="74" width="34" height="15" fill="#00a651"/><text x="22" y="86">A</text><rect x="18" y="92" width="44" height="15" fill="#50b848"/><text x="22" y="104">B</text><rect x="18" y="110" width="54" height="15" fill="#bed630"/><text x="22" y="122">C</text><rect x="18" y="128" width="64" height="15" fill="#fff200"/><text x="22" y="140" fill="#333">D</text><rect x="18" y="146" width="74" height="15" fill="#fdb913"/><text x="22" y="158">E</text><rect x="18" y="164" width="84" height="15" fill="#f37021"/><text x="22" y="176">F</text><rect x="18" y="182" width="94" height="15" fill="#ed1c24"/><text x="22" y="194">G</text></g>
+<path id="pfA" d="M136 92 h-22 l-8 7.5 l8 7.5 h22z" fill="#1d2733"/><text x="124" y="104" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">B</text>
+<text x="76" y="244" text-anchor="middle" font-size="40" font-weight="700" fill="#1d2733">100</text><text x="76" y="266" text-anchor="middle" font-size="13" fill="#1d2733">kWh pro Jahr</text></g>
+<g font-family="Carlito, Arial, sans-serif" transform="translate(148,0)">
+<rect x="8" y="8" width="136" height="284" rx="8" fill="#fff" stroke="#0e3b5c" stroke-width="3"/><rect x="8" y="8" width="136" height="34" rx="8" fill="#0e3b5c"/><text x="76" y="31" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">Energielabel</text>
+<text x="76" y="62" text-anchor="middle" font-size="15" font-weight="700" fill="#1d2733">Kühlschrank B</text>
+<g font-size="12" font-weight="700" fill="#fff"><rect x="18" y="74" width="34" height="15" fill="#00a651"/><text x="22" y="86">A</text><rect x="18" y="92" width="44" height="15" fill="#50b848"/><text x="22" y="104">B</text><rect x="18" y="110" width="54" height="15" fill="#bed630"/><text x="22" y="122">C</text><rect x="18" y="128" width="64" height="15" fill="#fff200"/><text x="22" y="140" fill="#333">D</text><rect x="18" y="146" width="74" height="15" fill="#fdb913"/><text x="22" y="158">E</text><rect x="18" y="164" width="84" height="15" fill="#f37021"/><text x="22" y="176">F</text><rect x="18" y="182" width="94" height="15" fill="#ed1c24"/><text x="22" y="194">G</text></g>
+<path d="M136 164 h-22 l-8 7.5 l8 7.5 h22z" fill="#1d2733"/><text x="124" y="176" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">F</text>
+<text x="76" y="244" text-anchor="middle" font-size="40" font-weight="700" fill="#1d2733">250</text><text x="76" y="266" text-anchor="middle" font-size="13" fill="#1d2733">kWh pro Jahr</text></g>
+</g></defs></svg>
+<section id="start">
+  <div>
+    <p class="mono" style="margin:0 0 6px;color:var(--hell);letter-spacing:.15em">ESCAPEROOM · PHYSIK · ENERGIE · PHASE 2</p>
+    <h1>Nachts im Energiemuseum</h1>
+  </div>
+  <div class="karte">
+    <p style="margin-top:0">Ihr habt beim Museumsbesuch die Zeit vergessen. Jetzt ist das <b>Wissenschaftsmuseum</b> geschlossen, der Strom läuft nur noch über den <b>Notstrom-Akku</b> – und alle Türen sind verriegelt.</p>
+    <p>Die Codes für die Türen stecken in den Exponaten der Ausstellung „Energie im Alltag“. Rechnet auf eurem Blatt, knackt die Schlösser und findet das Lösungswort für den Ausgang. Jeder falsche Code kostet etwas Akku.</p>
+    <p style="margin-bottom:0"><b>Zu dritt an einem Gerät.</b> Wechselt in jedem Saal die Rollen:</p>
+    <ul class="rollen"><li><b>Steuerung:</b> bewegt die Figur und liest die Tafeln vor</li><li><b>Rechnen:</b> rechnet auf dem Blatt vor</li><li><b>Prüfen:</b> kontrolliert Einheiten und gibt den Code ein</li></ul>
+  </div>
+  <div class="karte">
+    <h2 style="font-size:22px">Figur wählen</h2>
+    <div class="figwahl" id="figwahl" style="margin-top:10px"></div>
+  </div>
+  <div class="karte">
+    <h2 style="font-size:22px">Niveau</h2>
+    <div class="moduswahl" id="moduswahl" style="margin-top:10px">
+      <button type="button" data-m="basis" aria-pressed="true"><b>Basis</b>&nbsp;– rechnen und Codes eingeben</button>
+      <button type="button" data-m="einstieg" aria-pressed="false"><b>Einstieg</b>&nbsp;– leichtere Aufgaben mit Auswahl</button>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn go" id="los" type="button">Museum betreten</button><button class="btn" id="weiter" type="button" hidden>Weiterspielen</button></div>
+</section>
+
+<section id="spiel" hidden>
+  <div class="hud">
+    <div class="box"><b id="h-raum">Eingang</b></div>
+    <div class="box">Notstrom-Akku <span class="akku"><i id="h-akku" style="width:100%"></i></span> <span id="h-akku-t">100 %</span></div>
+    <div class="box inv" id="h-inv">Inventar</div>
+    <div class="box">Lösungswort <span class="buchst" id="h-wort">_ _ _ _</span></div>
+    <button class="btn" id="vollbild" type="button" style="min-height:36px;padding:4px 12px;font-size:15px;margin-left:auto" aria-pressed="false">⛶ Vollbild</button>
+  </div>
+  <div class="buhne">
+    <canvas id="cv" width="1000" height="600" aria-label="Museumsplan von oben. Bewege die Figur mit den Pfeiltasten oder dem Steuerkreuz."></canvas>
+    <button class="btn go aktion" id="aktion" type="button" hidden>Ansehen</button>
+    <div class="pad" id="pad" aria-label="Steuerkreuz">
+      <span></span><button type="button" data-d="0,-1" aria-label="hoch">▲</button><span></span>
+      <button type="button" data-d="-1,0" aria-label="links">◀</button><span></span><button type="button" data-d="1,0" aria-label="rechts">▶</button>
+      <span></span><button type="button" data-d="0,1" aria-label="runter">▼</button><span></span>
+    </div>
+  </div>
+  <div class="fenster" id="fenster" hidden role="dialog" aria-modal="true" aria-labelledby="f-titel">
+  <div class="tafel" id="tafel"></div>
+</div>
+  <div class="leiste"><span>Pfeiltasten oder WASD: laufen · E oder Leertaste: Exponat ansehen</span><span><button class="btn" id="neu" type="button" style="min-height:34px;padding:4px 12px;font-size:14px">Neu starten</button></span></div>
+</section>
+
+
+<footer class="stdfuss" lang="de">
+<p>Eigenes Unterrichtsmaterial. Kein offizielles Material der Bremer Bildungsbehörde. Dein Fortschritt wird nur in diesem Browser gespeichert.</p>
+<div class="stdfuss-row">
+<button type="button" aria-expanded="false" aria-controls="stdfuss-p1">Datenschutz</button>
+<button type="button" aria-expanded="false" aria-controls="stdfuss-p2">Impressum</button>
+<button type="button" aria-expanded="false" aria-controls="stdfuss-p3">Schriftlizenzen</button>
+</div>
+<div class="stdfuss-panel" id="stdfuss-p1" hidden>
+<ul>
+<li><b>Keine Datensammlung:</b> Diese Seite erhebt keine personenbezogenen Daten. Keine Anmeldung, keine Cookies, kein Tracking, keine Formulare, die Daten verschicken.</li>
+<li><b>Speicherung nur im Browser:</b> Fortschritt und Eingaben werden höchstens im Speicher deines Browsers auf diesem Gerät abgelegt (localStorage) und nicht übertragen. Du kannst sie in den Einstellungen deines Browsers löschen.</li>
+<li><b>Hosting:</b> Die Seite liegt bei GitHub Pages (GitHub, Inc., USA). GitHub verarbeitet beim Aufruf technisch notwendige Daten wie deine IP-Adresse. <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a></li>
+<li><b>Nichts von fremden Servern:</b> Schriften, Skripte und Bilder werden von dieser Seite selbst geladen.</li>
+<li><b>Deine Rechte:</b> Nach der DSGVO hast du das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung sowie auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.</li>
+<li><b>Verantwortlich:</b> siehe Impressum.</li>
+<li><b>Datenschutzbeauftragter:</b> datenschutz nord GmbH, Konsul-Smidt-Straße 88, 28217 Bremen, office@datenschutz-nord.de</li>
+</ul> <a href="../datenschutz.html">Ausführliche Fassung</a>
+</div>
+<div class="stdfuss-panel" id="stdfuss-p2" hidden>
+<p><b>Oberschule an der Hermannsburg</b><br>Hermannsburg 32f<br>28259 Bremen<br>E-Mail: 505@schule.bremen.de</p>
+<p>Vertreten durch den Schulleiter Achim Kaschub</p>
+</div>
+<div class="stdfuss-panel" id="stdfuss-p3" hidden>
+<p>Alle Schriften werden von dieser Seite selbst geladen, ohne Verbindung zu Google oder anderen Schriftdiensten. Sie stehen unter der SIL Open Font License 1.1 und wurden nicht verändert.</p>
+<ul><li><b>Carlito</b> – Copyright 2013 The Carlito Project Authors, with Reserved Font Name &quot;Carlito&quot;</li><li><b>Big Shoulders Display</b> – Copyright 2019 The Big Shoulders Project Authors</li><li><b>Big Shoulders Stencil Display</b> – Copyright 2019 The Big Shoulders Project Authors</li><li><b>IBM Plex Sans</b> – Copyright © 2017 IBM Corp. with Reserved Font Name &quot;Plex&quot;</li><li><b>IBM Plex Mono</b> – Copyright © 2017 IBM Corp. with Reserved Font Name &quot;Plex&quot;</li><li><b>Barlow Condensed</b> – Copyright 2017 The Barlow Project Authors</li><li><b>JetBrains Mono</b> – Copyright 2020 The JetBrains Mono Project Authors</li><li><b>Source Sans 3</b> – Copyright 2010-2024 Adobe, with Reserved Font Name &#x27;Source&#x27;. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries.</li></ul>
+<a href="../assets/fonts/LIZENZEN.txt" target="_blank" rel="noopener">Vollständiger Lizenztext</a> (öffnet in neuem Tab)
+</div>
+<noscript><style>.stdfuss .stdfuss-panel[hidden]{display:block}.stdfuss .stdfuss-row{display:none}</style></noscript>
+<script>(function(){var b=document.querySelectorAll('.stdfuss-row button');b.forEach(function(x){x.addEventListener('click',function(){var on=x.getAttribute('aria-expanded')!=='true';b.forEach(function(y){y.setAttribute('aria-expanded','false');document.getElementById(y.getAttribute('aria-controls')).hidden=true;});if(on){x.setAttribute('aria-expanded','true');document.getElementById(x.getAttribute('aria-controls')).hidden=false;}});});})();</script>
+</footer>
+<script>
+(function () {
+  'use strict';
+  // ---------- Speicher ----------
+  var KEY = 'nachtmuseum-p2-v1';
+  function lade() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
+  function speichere() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function neuerStand() { return {fig: 0, modus: 'basis', akku: 100, inv: [], geloest: {}, buchst: ['', '', '', ''], fehl: {}, x: 220, y: 470, w: -Math.PI / 2}; }
+  var S = lade() || neuerStand();
+  function H(s) { var x = 2166136261; s = 'NM|' + s; var b = new TextEncoder().encode(s); for (var i = 0; i < b.length; i++) { x ^= b[i]; x = Math.imul(x, 16777619) >>> 0; } return x.toString(36); }
+  // ---------- Figuren ----------
+  var FIG = [{k: '#ff8a3d', s: '#6b2c08', m: '#1f6fb2', sch: '#7fb6e6', n: 'Orange'}, {k: '#2fb7a6', s: '#0f5a52', m: '#ffd84d', sch: '#fff1a8', n: 'Türkis'}, {k: '#a77bf0', s: '#4b2d85', m: '#e74c3c', sch: '#f5a49b', n: 'Lila'}];
+  function figSvg(f) { return '<svg width="44" height="44" viewBox="-20 -20 40 40" aria-hidden="true"><ellipse rx="11" ry="15" fill="' + f.k + '" stroke="' + f.s + '" stroke-width="1.5"/><path d="M4 -7 Q14 -6 14 0 Q14 6 4 7 Z" fill="' + f.sch + '" stroke="' + f.s + '" stroke-width="1.5"/><circle cx="-1" r="8.5" fill="' + f.m + '" stroke="' + f.s + '" stroke-width="1.5"/></svg>'; }
+  var fw = document.getElementById('figwahl');
+  FIG.forEach(function (f, i) { var b = document.createElement('button'); b.type = 'button'; b.innerHTML = figSvg(f) + '<span>' + f.n + '</span>'; b.setAttribute('aria-pressed', String(i === S.fig)); b.onclick = function () { S.fig = i; fw.querySelectorAll('button').forEach(function (x, j) { x.setAttribute('aria-pressed', String(j === i)); }); }; fw.appendChild(b); });
+  document.querySelectorAll('#moduswahl button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.m === S.modus)); b.onclick = function () { S.modus = b.dataset.m; document.querySelectorAll('#moduswahl button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }; });
+  if (lade()) document.getElementById('weiter').hidden = false;
+  // ---------- Welt ----------
+  var W = [ // Wände [x, y, w, h]
+    [30, 27, 940, 6], [30, 567, 940, 6], [27, 30, 6, 540], [967, 30, 6, 540],
+    [30, 327, 150, 6], [240, 327, 173, 6], [410, 327, 110, 6], [580, 327, 123, 6], [700, 327, 120, 6], [880, 327, 90, 6],
+    [407, 30, 6, 90], [407, 170, 6, 160], [407, 330, 6, 240], [697, 30, 6, 130], [697, 210, 6, 120], [697, 330, 6, 240]];
+  var TUER = {
+    eingang: {r: [180, 327, 60, 6], auf: 1, offen: true},
+    a: {r: [407, 120, 6, 50], auf: 0, offen: false},
+    b: {r: [697, 160, 6, 50], auf: 0, offen: false},
+    c: {r: [820, 327, 60, 6], auf: 0, offen: false},
+    geheim: {r: [520, 327, 60, 6], auf: 0, offen: false, geheim: true}};
+  var RAUM = [
+    {id: 'eingang', n: 'Eingang', r: [30, 330, 380, 240]}, {id: 's1', n: 'Saal 1 · Stromzähler', r: [30, 30, 380, 300]},
+    {id: 's2', n: 'Saal 2 · Lichtlabor', r: [410, 30, 290, 300]}, {id: 's3', n: 'Saal 3 · Faktencheck-Kino', r: [700, 30, 270, 300]},
+    {id: 'tresor', n: 'Tresor · Ausgang', r: [700, 330, 270, 240]}, {id: 'geheim', n: '★ Geheimkammer', r: [410, 330, 290, 240]}];
+  var EXP = [
+    {id: 'regal', n: 'Geräte-Regal', x: 300, y: 225, r: [230, 205, 140, 40], art: 'regal'},
+    {id: 'zaehler', n: 'Stromzähler', x: 115, y: 160, r: [80, 115, 70, 90], art: 'zaehler'},
+    {id: 'lampen', n: 'Lampen + Spiegel', x: 560, y: 150, r: [520, 128, 80, 44], art: 'lampen'},
+    {id: 'label', n: 'Label-Wand', x: 615, y: 285, r: [560, 262, 110, 45], art: 'label'},
+    {id: 'kino', n: 'Leinwand', x: 850, y: 110, r: [760, 90, 180, 18], art: 'kino'},
+    {id: 'tresor', n: 'Tresor', x: 795, y: 425, r: [760, 390, 70, 70], art: 'tresor'},
+    {id: 'schalter', n: 'Schalter', x: 436, y: 300, r: [426, 292, 16, 16], art: 'schalter', versteckt: true},
+    {id: 'rohre', n: 'Rohrleitungen', x: 525, y: 430, r: [470, 400, 110, 60], art: 'rohre', geheim: true},
+    {id: 'kasse', n: 'Spardose', x: 630, y: 505, r: [605, 485, 50, 40], art: 'kasse', geheim: true}];
+  function sichtbar(e) {
+    if (e.geheim) return TUER.geheim.offen;
+    if (!e.versteckt) return true;
+    if (S.geloest.schalter) return true;
+    var d = Math.hypot(e.x - S.x, e.y - S.y), a = Math.atan2(e.y - S.y, e.x - S.x), dw = Math.abs(((a - S.w + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+    return d < 70 || (d < 240 && dw < .45);
+  }
+  function hell(id) { return (id === 'geheim' && S.geloest.geheim) || id === 'eingang' || (id === 's1' && S.geloest.zaehler) || (id === 's2' && S.geloest.s2) || (id === 's3' && S.geloest.s3) || (id === 'tresor' && S.geloest.tresor); }
+  // ---------- Zeichnen ----------
+  var cv = document.getElementById('cv'), cx = cv.getContext('2d'), dunkel = document.createElement('canvas'), dx = dunkel.getContext('2d');
+  function groesse() { var d = Math.min(2, window.devicePixelRatio || 1); cv.width = 1000 * d; cv.height = 600 * d; dunkel.width = cv.width; dunkel.height = cv.height; cx.setTransform(d, 0, 0, d, 0, 0); dx.setTransform(d, 0, 0, d, 0, 0); }
+  groesse(); addEventListener('resize', groesse);
+  function plan() {
+    cx.fillStyle = '#0b2a4a'; cx.fillRect(0, 0, 1000, 600);
+    cx.strokeStyle = '#123a62'; cx.lineWidth = 1; cx.beginPath();
+    for (var x = 0; x <= 1000; x += 25) { cx.moveTo(x + .5, 0); cx.lineTo(x + .5, 600); }
+    for (var y = 0; y <= 600; y += 25) { cx.moveTo(0, y + .5); cx.lineTo(1000, y + .5); }
+    cx.stroke();
+    cx.fillStyle = '#cfe3f7'; W.forEach(function (w) { cx.fillRect(w[0], w[1], w[2], w[3]); });
+    for (var k in TUER) { var t = TUER[k], r = t.r;
+      if (t.geheim && !t.offen) { cx.fillStyle = '#0b2a4a'; cx.fillRect(r[0], r[1], r[2], r[3]); cx.setLineDash([5, 5]); cx.strokeStyle = '#cfe3f7'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(r[0], r[1] + 3); cx.lineTo(r[0] + r[2], r[1] + 3); cx.stroke(); cx.setLineDash([]); continue; }
+      var a = t.auf, hor = r[2] > r[3];
+      cx.fillStyle = t.offen ? '#ffcf5a' : '#6b5a2a';
+      if (hor) cx.fillRect(r[0], r[1] - 1, r[2] * (1 - a * .85), r[3] + 2); else cx.fillRect(r[0] - 1, r[1], r[2] + 2, r[3] * (1 - a * .85));
+    }
+    cx.font = '600 13px Plan, monospace'; cx.fillStyle = '#9cc3e8';
+    RAUM.forEach(function (R) { if (R.id === 'geheim' && !TUER.geheim.offen) return; cx.fillText(R.n.toUpperCase(), R.r[0] + 14, R.id === 'eingang' || R.id === 'tresor' || R.id === 'geheim' ? R.r[1] + R.r[3] - 14 : R.r[1] + 22); });
+    EXP.forEach(function (e) { if (sichtbar(e)) zeichneExp(e); });
+  }
+  function zeichneExp(e) {
+    var r = e.r; cx.save(); cx.strokeStyle = '#9cc3e8'; cx.lineWidth = 2; cx.fillStyle = 'rgba(156,195,232,.08)';
+    cx.fillRect(r[0], r[1], r[2], r[3]); cx.strokeRect(r[0], r[1], r[2], r[3]);
+    cx.lineWidth = 1.5;
+    if (e.art === 'zaehler') { cx.beginPath(); cx.arc(r[0] + 35, r[1] + 32, 16, 0, 7); cx.stroke(); cx.strokeRect(r[0] + 12, r[1] + 58, 46, 16); for (var i = 1; i < 4; i++) { cx.beginPath(); cx.moveTo(r[0] + 12 + i * 11.5, r[1] + 58); cx.lineTo(r[0] + 12 + i * 11.5, r[1] + 74); cx.stroke(); } }
+    if (e.art === 'regal') for (var j = 0; j < 4; j++) cx.strokeRect(r[0] + 10 + j * 33, r[1] + 9, 22, 22);
+    if (e.art === 'lampen') { cx.beginPath(); cx.arc(r[0] + 20, r[1] + 22, 14, 0, 7); cx.stroke(); cx.beginPath(); cx.arc(r[0] + 60, r[1] + 22, 14, 0, 7); cx.stroke(); }
+    if (e.art === 'label') { var c = ['#2e9a5c', '#8cc63f', '#f2c400', '#f08a24', '#e53b2c']; c.forEach(function (f, i) { cx.fillStyle = f; cx.globalAlpha = .55; cx.fillRect(r[0] + 10, r[1] + 6 + i * 7, 30 + i * 8, 5); }); cx.globalAlpha = 1; }
+    if (e.art === 'schalter') { cx.fillStyle = '#ffcf5a'; cx.fillRect(r[0] + 4, r[1] + 3, 8, 10); }
+    if (e.art === 'rohre') { cx.beginPath(); cx.moveTo(r[0] + 8, r[1] + 20); cx.lineTo(r[0] + 60, r[1] + 20); cx.lineTo(r[0] + 60, r[1] + 45); cx.moveTo(r[0] + 60, r[1] + 20); cx.lineTo(r[0] + 100, r[1] + 20); cx.stroke(); }
+    if (e.art === 'kasse') { cx.beginPath(); cx.ellipse(r[0] + 25, r[1] + 22, 16, 11, 0, 0, 7); cx.stroke(); cx.fillStyle = '#9cc3e8'; cx.fillRect(r[0] + 20, r[1] + 11, 10, 3); }
+    if (e.art === 'tresor') { cx.beginPath(); cx.arc(r[0] + 35, r[1] + 35, 18, 0, 7); cx.stroke(); cx.beginPath(); cx.moveTo(r[0] + 35, r[1] + 35); cx.lineTo(r[0] + 35, r[1] + 19); cx.stroke(); }
+    cx.font = '12px Plan, monospace'; cx.fillStyle = '#9cc3e8'; cx.fillText(e.n, r[0], r[1] + r[3] + 15);
+    var fertig = (e.id === 'regal' && S.geloest.sort) || (e.id === 'zaehler' && S.geloest.zaehler) || (e.id === 'lampen' && S.geloest.licht) || (e.id === 'label' && S.geloest.label) || (e.id === 'kino' && S.geloest.s3) || (e.id === 'tresor' && S.geloest.tresor) || (e.id === 'rohre' && S.geloest.rohre) || (e.id === 'kasse' && S.geloest.kasse);
+    if (fertig) { cx.fillStyle = '#7fe0a0'; cx.font = '700 16px Carlito, sans-serif'; cx.fillText('✓', r[0] + r[2] - 4, r[1] - 4); }
+    cx.restore();
+  }
+  function figur() {
+    var f = FIG[S.fig]; cx.save(); cx.translate(S.x, S.y); cx.rotate(S.w);
+    cx.lineWidth = 1.5; cx.strokeStyle = f.s;
+    cx.fillStyle = f.k; cx.beginPath(); cx.ellipse(0, 0, 11, 15, 0, 0, 7); cx.fill(); cx.stroke();
+    cx.fillStyle = f.sch; cx.beginPath(); cx.moveTo(4, -7); cx.quadraticCurveTo(14, -6, 14, 0); cx.quadraticCurveTo(14, 6, 4, 7); cx.closePath(); cx.fill(); cx.stroke();
+    cx.fillStyle = f.m; cx.beginPath(); cx.arc(-1, 0, 8.5, 0, 7); cx.fill(); cx.stroke();
+    cx.restore();
+  }
+  function licht() {
+    dx.globalCompositeOperation = 'source-over'; dx.clearRect(0, 0, 1000, 600); dx.fillStyle = 'rgba(2,7,13,.86)'; dx.fillRect(0, 0, 1000, 600);
+    dx.globalCompositeOperation = 'destination-out';
+    RAUM.forEach(function (R) { if (hell(R.id)) dx.fillRect(R.r[0], R.r[1], R.r[2], R.r[3]); });
+    var akt = RAUM.filter(function (R) { return S.x >= R.r[0] && S.x <= R.r[0] + R.r[2] && S.y >= R.r[1] && S.y <= R.r[1] + R.r[3]; })[0];
+    dx.save(); if (akt) { dx.beginPath(); dx.rect(akt.r[0], akt.r[1], akt.r[2], akt.r[3]); dx.clip(); }
+    var g = dx.createRadialGradient(S.x, S.y, 10, S.x, S.y, 80); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    dx.fillStyle = g; dx.beginPath(); dx.arc(S.x, S.y, 80, 0, 7); dx.fill();
+    var L = 240, sp = .45, g2 = dx.createRadialGradient(S.x, S.y, 20, S.x, S.y, L); g2.addColorStop(0, 'rgba(0,0,0,1)'); g2.addColorStop(.7, 'rgba(0,0,0,.85)'); g2.addColorStop(1, 'rgba(0,0,0,0)');
+    dx.fillStyle = g2; dx.beginPath(); dx.moveTo(S.x, S.y); dx.arc(S.x, S.y, L, S.w - sp, S.w + sp); dx.closePath(); dx.fill();
+    dx.restore();
+    cx.drawImage(dunkel, 0, 0, 1000, 600);
+    cx.save(); if (akt) { cx.beginPath(); cx.rect(akt.r[0], akt.r[1], akt.r[2], akt.r[3]); cx.clip(); } cx.globalCompositeOperation = 'lighter'; cx.fillStyle = 'rgba(255,240,180,.07)'; cx.beginPath(); cx.moveTo(S.x, S.y); cx.arc(S.x, S.y, L, S.w - sp, S.w + sp); cx.closePath(); cx.fill(); cx.restore();
+  }
+  // ---------- Bewegung ----------
+  var dir = {x: 0, y: 0}, tasten = {};
+  addEventListener('keydown', function (e) {
+    if (!document.getElementById('fenster').hidden) { if (e.key === 'Escape') schliesse(); return; }
+    if (document.getElementById('spiel').hidden) return;
+    var k = e.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].indexOf(k) >= 0) { tasten[k] = true; e.preventDefault(); }
+    if ((k === 'e' || k === ' ' || k === 'enter') && nah) { e.preventDefault(); oeffne(nah); }
+  });
+  addEventListener('keyup', function (e) { tasten[e.key.toLowerCase()] = false; });
+  var padDir = null;
+  document.querySelectorAll('#pad button').forEach(function (b) {
+    var d = b.dataset.d.split(',').map(Number);
+    b.addEventListener('pointerdown', function (e) { e.preventDefault(); padDir = d; b.setPointerCapture(e.pointerId); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) { b.addEventListener(t, function () { padDir = null; }); });
+  });
+  function stoesst(x, y) {
+    var R = 12;
+    function hit(r) { var nx = Math.max(r[0], Math.min(x, r[0] + r[2])), ny = Math.max(r[1], Math.min(y, r[1] + r[3])); return (x - nx) * (x - nx) + (y - ny) * (y - ny) < R * R; }
+    for (var i = 0; i < W.length; i++) if (hit(W[i])) return true;
+    for (var k in TUER) if (TUER[k].auf < .95 && hit(TUER[k].r)) return true;
+    for (var j = 0; j < EXP.length; j++) if (!EXP[j].versteckt && sichtbar(EXP[j]) && hit(EXP[j].r)) return true;
+    return false;
+  }
+  var nah = null, letzt = 0;
+  function schritt(ts) {
+    var dt = Math.min(.05, (ts - (letzt || ts)) / 1000); letzt = ts;
+    if (document.getElementById('fenster').hidden && !document.getElementById('spiel').hidden) {
+      var vx = 0, vy = 0;
+      if (tasten.arrowleft || tasten.a) vx -= 1; if (tasten.arrowright || tasten.d) vx += 1; if (tasten.arrowup || tasten.w) vy -= 1; if (tasten.arrowdown || tasten.s) vy += 1;
+      if (padDir) { vx = padDir[0]; vy = padDir[1]; }
+      if (vx || vy) {
+        var l = Math.hypot(vx, vy), v = 170 * dt; vx /= l; vy /= l;
+        if (!stoesst(S.x + vx * v, S.y)) S.x += vx * v; if (!stoesst(S.x, S.y + vy * v)) S.y += vy * v;
+        var ziel = Math.atan2(vy, vx), d = ((ziel - S.w + Math.PI * 3) % (Math.PI * 2)) - Math.PI; S.w += d * Math.min(1, dt * 12);
+      }
+    }
+    for (var k in TUER) { var t = TUER[k]; if (t.offen && t.auf < 1) t.auf = Math.min(1, t.auf + dt * 1.5); }
+    nah = null; var best = 34;
+    EXP.forEach(function (e) { if (!sichtbar(e)) return; var r = e.r, nx = Math.max(r[0], Math.min(S.x, r[0] + r[2])), ny = Math.max(r[1], Math.min(S.y, r[1] + r[3])), dd = Math.hypot(S.x - nx, S.y - ny); if (dd < best) { best = dd; nah = e; } });
+    var ab = document.getElementById('aktion'); ab.hidden = !nah || !document.getElementById('fenster').hidden; if (nah) ab.textContent = nah.n + ' ansehen';
+    var raum = RAUM.filter(function (R) { return S.x >= R.r[0] && S.x <= R.r[0] + R.r[2] && S.y >= R.r[1] && S.y <= R.r[1] + R.r[3]; })[0];
+    if (raum) document.getElementById('h-raum').textContent = raum.n;
+    plan(); figur(); licht();
+    requestAnimationFrame(schritt);
+  }
+  document.getElementById('aktion').onclick = function () { if (nah) oeffne(nah); };
+  // ---------- Vollbild ----------
+  var sp = document.getElementById('spiel'), vb = document.getElementById('vollbild');
+  function istVoll() { return !!(document.fullscreenElement || document.webkitFullscreenElement) || sp.classList.contains('voll'); }
+  function vbText() { var v = istVoll(); vb.textContent = v ? '✕ Vollbild beenden' : '⛶ Vollbild'; vb.setAttribute('aria-pressed', String(v)); }
+  vb.onclick = function () {
+    if (istVoll()) { if (document.fullscreenElement) document.exitFullscreen(); else if (document.webkitFullscreenElement) document.webkitExitFullscreen(); sp.classList.remove('voll'); vbText(); return; }
+    var f = sp.requestFullscreen || sp.webkitRequestFullscreen;
+    if (f) { try { var r = f.call(sp); if (r && r.catch) r.catch(function () { sp.classList.add('voll'); vbText(); }); } catch (e) { sp.classList.add('voll'); } }
+    else sp.classList.add('voll');
+    vbText(); cv.focus();
+  };
+  document.addEventListener('fullscreenchange', vbText); document.addEventListener('webkitfullscreenchange', vbText);
+  // ---------- HUD ----------
+  function hud() {
+    document.getElementById('h-akku').style.width = Math.max(0, S.akku) + '%'; document.getElementById('h-akku-t').textContent = Math.max(0, S.akku) + ' %';
+    var inv = document.getElementById('h-inv'); inv.innerHTML = 'Inventar ';
+    [['sicherung', '⚡', 'Sicherung'], ['karteA', '🔑', 'Schlüsselkarte A'], ['karteB', '🔑', 'Schlüsselkarte B'], ['karteC', '🔑', 'Schlüsselkarte C']].forEach(function (it) {
+      var s = document.createElement('span'); var da = S.inv.indexOf(it[0]) >= 0; s.className = da ? 'da' : ''; s.textContent = da ? it[1] : ''; s.title = da ? it[2] : 'leer'; s.setAttribute('aria-label', da ? it[2] : 'leeres Fach'); inv.appendChild(s); });
+    document.getElementById('h-wort').textContent = S.buchst.map(function (b) { return b || '_'; }).join(' ');
+    speichere();
+  }
+  function fehler(id, tipp, el) {
+    S.fehl[id] = (S.fehl[id] || 0) + 1; S.akku = Math.max(0, S.akku - 10); hud();
+    var m = el.querySelector('.meldung'); m.className = 'meldung falsch'; m.textContent = 'Das stimmt noch nicht. Der Notstrom-Akku verliert 10 %. Prüft eure Rechnung.';
+    if (S.fehl[id] >= 2 && !el.querySelector('.tipp')) { var t = document.createElement('div'); t.className = 'tipp'; t.innerHTML = '<b>Tipp-Karte:</b> ' + tipp; m.after(t); }
+  }
+  // ---------- Fenster ----------
+  var fen = document.getElementById('fenster'), taf = document.getElementById('tafel');
+  function zeige(html) { taf.innerHTML = html; fen.hidden = false; var b = taf.querySelector('button, input'); if (b) b.focus(); }
+  function schliesse() { fen.hidden = true; cv.focus(); }
+  fen.addEventListener('click', function (e) { if (e.target === fen) schliesse(); });
+  function knopfZu() { return '<button class="btn" type="button" data-zu>Zurück zum Rundgang</button>'; }
+  taf.addEventListener('click', function (e) { if (e.target.closest('[data-zu]')) schliesse(); });
+  function oeffne(e) {
+    if (e.id === 'regal') return sortier();
+    if (e.id === 'zaehler') return zaehler();
+    if (e.id === 'lampen') return lichtlabor();
+    if (e.id === 'label') return labelwand();
+    if (e.id === 'kino') return kino();
+    if (e.id === 'tresor') return tresor();
+    if (e.id === 'schalter') return schalter();
+    if (e.id === 'rohre') return rohre();
+    if (e.id === 'kasse') return kasse();
+    zeige('<p class="schild">' + e.n + '</p><h2>Noch dunkel</h2><p>Dieser Teil der Ausstellung wird gerade aufgebaut (Entwurf).</p><div class="zeile">' + knopfZu() + '</div>');
+  }
+  // ---------- Saal 1: Sortier-Rätsel ----------
+  var GERAETE = {
+    basis: [{n: 'Kühlschrank', t: 'läuft immer, im Mittel 20 W, 24 Stunden', e: 0.48}, {n: 'Spielekonsole', t: '120 W, 3 Stunden', e: 0.36}, {n: 'Wasserkocher', t: '2000 W, 10 Minuten', e: 0.333}, {n: 'LED-Lampe', t: '8 W, 5 Stunden', e: 0.04}],
+    einstieg: [{n: 'Kühlschrank', t: '0,48 kWh am Tag', e: 0.48}, {n: 'Spielekonsole', t: '0,36 kWh am Tag', e: 0.36}, {n: 'LED-Lampe', t: '0,04 kWh am Tag', e: 0.04}]};
+  var reihe = null;
+  function sortier() {
+    if (S.geloest.sort) return zeige('<p class="schild">Saal 1 · Geräte-Regal</p><h2>Sicherung gefunden</h2><p>Die Sicherung steckt in eurem Inventar. Setzt sie am <b>Stromzähler</b> ein.</p><div class="zeile">' + knopfZu() + '</div>');
+    var G = GERAETE[S.modus]; if (!reihe || reihe.length !== G.length) reihe = [2, 0, 3, 1].filter(function (i) { return i < G.length; });
+    function liste() {
+      return reihe.map(function (gi, p) { var g = G[gi]; return '<li><div><b>' + g.n + '</b><small>' + g.t + '</small></div><div class="pf"><button type="button" data-auf="' + p + '" aria-label="' + g.n + ' nach oben"' + (p ? '' : ' disabled') + '>▲</button><button type="button" data-ab="' + p + '" aria-label="' + g.n + ' nach unten"' + (p < reihe.length - 1 ? '' : ' disabled') + '>▼</button></div></li>'; }).join('');
+    }
+    zeige('<p class="schild">Saal 1 · Geräte-Regal</p><h2>Wer braucht am meisten?</h2>' +
+      '<p>Im Regal liegt der Sicherungskasten – aber das Fach öffnet sich nur, wenn die Geräte richtig sortiert sind: <b>oben</b> das Gerät mit dem <b>größten Energiebedarf an einem Tag</b>, unten das mit dem kleinsten.</p>' +
+      (S.modus === 'basis' ? '<p>Rechnet für jedes Gerät E = P · t in kWh (Blatt, Saal 1 a).</p>' : '') +
+      '<div class="marke"><span>▲ am meisten</span></div><ol class="sortliste" id="sl">' + liste() + '</ol><div class="marke"><span>▼ am wenigsten</span></div>' +
+      '<p class="meldung" aria-live="polite"></p><div class="zeile">' + knopfZu() + '<button class="btn go" type="button" id="pr">Fach öffnen</button></div>');
+    taf.querySelector('#sl').addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b) return; var p;
+      if (b.dataset.auf !== undefined) { p = +b.dataset.auf; reihe.splice(p - 1, 0, reihe.splice(p, 1)[0]); }
+      if (b.dataset.ab !== undefined) { p = +b.dataset.ab; reihe.splice(p + 1, 0, reihe.splice(p, 1)[0]); }
+      taf.querySelector('#sl').innerHTML = liste();
+    });
+    taf.querySelector('#pr').onclick = function () {
+      var ok = reihe.every(function (gi, p) { return p === 0 || G[reihe[p - 1]].e >= G[gi].e; });
+      if (ok) { S.geloest.sort = true; if (S.inv.indexOf('sicherung') < 0) S.inv.push('sicherung'); hud();
+        zeige('<p class="schild">Saal 1 · Geräte-Regal</p><h2>Klick! Das Fach ist offen.</h2><p>Ihr findet eine <b>Sicherung ⚡</b>. Überraschung: Der Kühlschrank braucht am Tag am meisten, weil er immer läuft. Der Wasserkocher hat zwar viel Leistung, läuft aber nur kurz.</p><p>Bringt die Sicherung zum <b>Stromzähler</b>.</p><div class="zeile">' + knopfZu() + '</div>'); }
+      else fehler('sort', S.modus === 'basis' ? 'Rechnet in kW und h: 20 W = 0,02 kW, 10 Minuten = 1/6 h. Kühlschrank: 0,02 kW · 24 h = 0,48 kWh.' : 'Vergleicht die Zahlen vor „kWh“. Die größte Zahl kommt nach oben.', taf);
+    };
+  }
+  // ---------- Saal 1: Zählwerk ----------
+  function zaehler() {
+    if (S.geloest.zaehler) return zeige('<p class="schild">Saal 1 · Stromzähler</p><h2>Tür A ist offen</h2><p>Weiter geht es in <b>Saal 2 · Lichtlabor</b>.</p><div class="zeile">' + knopfZu() + '</div>');
+    if (S.inv.indexOf('sicherung') < 0) return zeige('<p class="schild">Saal 1 · Stromzähler</p><h2>Kein Strom!</h2><p>Das Zählwerk ist dunkel. Im Sicherungskasten fehlt eine Sicherung. Vielleicht liegt eine im <b>Geräte-Regal</b>?</p><div class="zeile">' + knopfZu() + '</div>');
+    if (S.modus === 'einstieg') {
+      return zeige('<p class="schild">Saal 1 · Stromzähler · Exponat „Zocken kostet“</p><h2>Wie viel Energie an einem Tag?</h2><p>Eine Spielekonsole hat eine Leistung von <b>0,12 kW</b> und läuft <b>3 Stunden</b>. Rechnet mit dem Rechendreieck: E = P · t.</p>' +
+        '<div class="zeile" style="justify-content:flex-start" id="wahl"><button class="btn" data-w="0,036">0,036 kWh</button><button class="btn" data-w="0,36">0,36 kWh</button><button class="btn" data-w="3,6">3,6 kWh</button></div><p class="meldung" aria-live="polite"></p><div class="zeile">' + knopfZu() + '</div>', wahlEinstieg());
+    }
+    var z = [0, 0, 0, 0];
+    zeige('<p class="schild">Saal 1 · Stromzähler · Exponat „Zocken kostet“</p><h2>Das Zählwerk-Schloss</h2>' +
+      '<p>Die Spielekonsole im Museum nimmt beim Spielen <b>120 W</b> auf und läuft <b>3 Stunden pro Tag</b>. Was kostet das in einem Jahr (365 Tage, 0,37 € pro kWh)?</p>' +
+      '<p>Rechnet auf dem Blatt (Saal 1 b). Den Betrag stellt ihr am Zählwerk ein – <b>ohne Komma</b>: 12,34 € → 1 2 3 4.</p>' +
+      '<div class="zaehler" id="zw">' + z.map(function (v, i) { return '<div class="rolle"><button type="button" data-p="' + i + '" data-d="1" aria-label="Ziffer ' + (i + 1) + ' hoch">▲</button><b id="zr' + i + '">0</b><button type="button" data-p="' + i + '" data-d="-1" aria-label="Ziffer ' + (i + 1) + ' runter">▼</button></div>'; }).join('') + '</div>' +
+      '<p class="meldung" aria-live="polite"></p><div class="zeile">' + knopfZu() + '<button class="btn go" type="button" id="pr">Code prüfen</button></div>');
+    taf.querySelector('#zw').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; var p = +b.dataset.p; z[p] = (z[p] + (+b.dataset.d) + 10) % 10; document.getElementById('zr' + p).textContent = z[p]; });
+    taf.querySelector('#pr').onclick = function () { if (H(z.join('')) === '1pxvd7g') saal1Geschafft(); else fehler('zaehler', 'Erst die Energie an einem Tag: 0,12 kW · 3 h. Dann mal 365 Tage. Dann die kWh mal 0,37 €.', taf); };
+  }
+  function wahlEinstieg() { setTimeout(function () { taf.querySelector('#wahl').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; if (H(b.dataset.w) === '1n3yf9t') saal1Geschafft(); else fehler('zaehler', 'P mal t: 0,12 mal 3. Das Ergebnis ist kleiner als 1.', taf); }); }, 0); }
+  function saal1Geschafft() {
+    S.geloest.zaehler = true; TUER.a.offen = true; S.buchst[0] = 'T'; if (S.inv.indexOf('karteA') < 0) S.inv.push('karteA'); hud();
+    zeige('<p class="schild">Saal 1 · Stromzähler</p><h2>Ratatatat – das Zählwerk läuft!</h2><p>Im Saal gehen die Lichter an, und <b>Tür A</b> öffnet sich. Ihr bekommt die <b>Schlüsselkarte A 🔑</b> und den ersten Buchstaben des Lösungsworts: <b class="mono" style="font-size:22px">T</b></p><p>Tragt den Buchstaben auf eurem Blatt ein.</p><div class="zeile">' + knopfZu() + '</div>');
+  }
+
+  // ---------- Saal 2: Lichtlabor ----------
+  function efdKarten() {
+    return '<div class="efdmini"><div><b>Glühlampe</b><div class="balken"><span class="l" style="width:5%"></span><span class="t" style="width:95%"></span></div>Licht <b>5 %</b> · thermische Energie 95 %</div>' +
+      '<div><b>LED</b><div class="balken"><span class="l" style="width:40%"></span><span class="t" style="width:60%"></span></div>Licht <b>40 %</b> · thermische Energie 60 %</div></div>' +
+      '<p style="font-size:14px;margin:0">Orange: Strahlungsenergie (Licht) · Rot: thermische Energie (nicht genutzt). Beide Lampen bekommen 100 % elektrische Energie.</p>';
+  }
+  function rollen(n, id) {
+    var z = []; for (var i = 0; i < n; i++) z.push(0);
+    var html = '<div class="zaehler" id="' + id + '">' + z.map(function (v, i) { return '<div class="rolle"><button type="button" data-p="' + i + '" data-d="1" aria-label="Ziffer ' + (i + 1) + ' hoch">▲</button><b id="' + id + i + '">0</b><button type="button" data-p="' + i + '" data-d="-1" aria-label="Ziffer ' + (i + 1) + ' runter">▼</button></div>'; }).join('') + '</div>';
+    function bind() { taf.querySelector('#' + id).addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; var p = +b.dataset.p; z[p] = (z[p] + (+b.dataset.d) + 10) % 10; document.getElementById(id + p).textContent = z[p]; }); }
+    return {html: html, bind: bind, wert: function () { return z.join(''); }};
+  }
+  function wahl(fragen, fertig, tipp, fid) {
+    // fragen: [{t, opts:[..], hash}] nacheinander
+    var i = 0;
+    function zeig() {
+      var q = fragen[i];
+      taf.querySelector('#wq').innerHTML = '<p><b>' + q.t + '</b></p><div class="zeile" style="justify-content:flex-start">' + q.opts.map(function (o) { return '<button class="btn" type="button" data-w="' + o + '">' + o + '</button>'; }).join('') + '</div>';
+    }
+    zeig();
+    taf.querySelector('#wq').addEventListener('click', function (ev) { var b = ev.target.closest('button[data-w]'); if (!b) return;
+      if (H(b.dataset.w) === fragen[i].hash) { i++; var m = taf.querySelector('.meldung'); m.className = 'meldung richtig'; m.textContent = 'Richtig!'; if (i < fragen.length) zeig(); else fertig(); }
+      else fehler(fid, tipp, taf); });
+  }
+  function lichtlabor() {
+    if (S.geloest.licht) return zeige('<p class="schild">Saal 2 · Lichtlabor</p><h2>Der Sensor ist aktiv</h2><p>Das Lichtlabor ist gelöst.' + (S.geloest.label ? '' : ' Jetzt fehlt noch die <b>Label-Wand</b>.') + '</p><div class="zeile">' + knopfZu() + '</div>');
+    if (!S.geloest.lichtCode) {
+      if (S.modus === 'einstieg') {
+        zeige('<p class="schild">Saal 2 · Lichtlabor</p><h2>Welche Lampe macht mehr Licht?</h2>' + efdKarten() + '<div id="wq"></div><p class="meldung" aria-live="polite"></p><div class="zeile">' + knopfZu() + '</div>');
+        return wahl([{t: 'Wie viel Prozent der Energie macht die LED zu Licht?', opts: ['5 %', '40 %', '60 %'].map(function (x) { return x.replace(' %', ''); }), hash: '105b7p8'},
+                     {t: 'Welche Lampe nutzt die Energie besser?', opts: ['Glühlampe', 'LED'], hash: '5568st'}], function () { S.geloest.lichtCode = true; hud(); lichtlabor(); }, 'Schaut auf den orangen Teil des Balkens. Er zeigt das Licht.', 'licht');
+      }
+      var r = rollen(3, 'lr');
+      zeige('<p class="schild">Saal 2 · Lichtlabor · Exponat „Licht oder Wärme?“</p><h2>Das Lampen-Schloss</h2>' + efdKarten() +
+        '<p>Wie viel Prozent der Energie wird bei der <b>LED</b> zu Licht, wie viel bei der <b>Glühlampe</b>? Tragt es auf dem Blatt ein (Saal 2 a).</p><p>Code: erst die Prozentzahl der LED, dann die der Glühlampe – ohne Leerzeichen.</p>' + r.html +
+        '<p class="meldung" aria-live="polite"></p><div class="zeile">' + knopfZu() + '<button class="btn go" type="button" id="pr">Code prüfen</button></div>');
+      r.bind();
+      taf.querySelector('#pr').onclick = function () { if (H(r.wert().replace(/^0+/, '')) === '184vvzf') { S.geloest.lichtCode = true; hud(); lichtlabor(); } else fehler('licht', 'LED: 40 % Licht. Glühlampe: 5 % Licht. Hintereinander geschrieben ergibt das eine dreistellige Zahl.', taf); };
+      return;
+    }
+    if (!S.geloest.lampe) {
+      zeige('<p class="schild">Saal 2 · Lichtlabor</p><h2>Welche Lampe schaltet ihr ein?</h2><p>Der Notstrom reicht nur für <b>eine</b> Lampe. Ihr Licht soll über Spiegel den Sensor an der Tür treffen. Nur die Lampe mit dem <b>besseren Wirkungsgrad</b> macht aus der wenigen Energie genug Licht.</p>' +
+        '<div class="lampenwahl"><button class="btn" type="button" data-l="g">💡 Glühlampe einschalten</button><button class="btn" type="button" data-l="led">🔆 LED einschalten</button></div><p class="meldung" aria-live="polite"></p><div class="zeile">' + knopfZu() + '</div>');
+      taf.querySelector('.lampenwahl').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return;
+        if (b.dataset.l === 'led') { S.geloest.lampe = true; hud(); spiegel(); }
+        else { S.akku = Math.max(0, S.akku - 5); hud(); var m = taf.querySelector('.meldung'); m.className = 'meldung falsch'; m.textContent = 'Die Glühlampe glimmt nur schwach und wird heiß: 95 % der Energie werden zu thermischer Energie. Der Akku verliert 5 %.'; } });
+      return;
+    }
+    spiegel();
+  }
+  // Spiegel-Rätsel: 6 × 4 Felder, Strahl kommt links in Zeile 3, Sensor rechts in Zeile 0
+  var SPG = null;
+  function spiegel() {
+    var C = 6, R = 4, F = 56;
+    if (!SPG) SPG = {'3,2': '\\', '1,2': '\\', '1,4': '\\', '0,4': '\\', '2,4': '/', '3,4': '/', '2,1': '/'};
+    function strahl() {
+      var x = -1, y = 3, dx = 1, dy = 0, pts = [[0, 3 * F + F / 2]], n = 0, ziel = false;
+      while (n++ < 40) {
+        x += dx; y += dy;
+        if (x < 0 || y < 0 || x >= C || y >= R) { if (x >= C && y === 0) ziel = true; pts.push([Math.max(0, Math.min(C * F, x * F + F / 2 - dx * F / 2)), Math.max(0, Math.min(R * F, y * F + F / 2 - dy * F / 2))]); break; }
+        var m = SPG[y + ',' + x];
+        if (m) { pts.push([x * F + F / 2, y * F + F / 2]); var t = dx; if (m === '/') { dx = -dy; dy = -t; } else { dx = dy; dy = t; } }
+      }
+      return {pts: pts, ziel: ziel};
+    }
+    function svg() {
+      var st = strahl(), o = '<svg class="spiegel" viewBox="-30 -10 ' + (C * F + 60) + ' ' + (R * F + 20) + '" width="' + (C * F + 60) + '" role="img" aria-label="Spiegel-Rätsel">';
+      for (var y = 0; y < R; y++) for (var x = 0; x < C; x++) o += '<rect x="' + (x * F) + '" y="' + (y * F) + '" width="' + F + '" height="' + F + '" fill="none" stroke="#2c5b88" stroke-width="1"/>';
+      o += '<polyline points="' + st.pts.map(function (p) { return p.join(','); }).join(' ') + '" fill="none" stroke="#ffe680" stroke-width="5" stroke-linecap="round" opacity=".95"/>';
+      for (var k in SPG) { var a = k.split(',').map(Number), cxm = a[1] * F + F / 2, cym = a[0] * F + F / 2, d = 18;
+        var l = SPG[k] === '/' ? [cxm - d, cym + d, cxm + d, cym - d] : [cxm - d, cym - d, cxm + d, cym + d];
+        o += '<line x1="' + l[0] + '" y1="' + l[1] + '" x2="' + l[2] + '" y2="' + l[3] + '" stroke="#cfe3f7" stroke-width="6" stroke-linecap="round"/>';
+        o += '<rect class="feld" data-k="' + k + '" x="' + (a[1] * F) + '" y="' + (a[0] * F) + '" width="' + F + '" height="' + F + '" tabindex="0" role="button" aria-label="Spiegel drehen"/>'; }
+      o += '<circle cx="-14" cy="' + (3 * F + F / 2) + '" r="12" fill="#ffe680"/><text x="-14" y="' + (3 * F + F / 2 + 4) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#1d2733">LED</text>';
+      o += '<rect x="' + (C * F + 4) + '" y="' + (F / 2 - 14) + '" width="20" height="28" rx="4" fill="' + (st.ziel ? '#7fe0a0' : '#6b5a2a') + '"/><text x="' + (C * F + 14) + '" y="' + (F / 2 + 30) + '" text-anchor="middle" font-size="10" fill="#cfe3f7">Sensor</text>';
+      return {html: o + '</svg>', ziel: st.ziel};
+    }
+    function male() {
+      var r = svg(); taf.querySelector('#spg').innerHTML = r.html;
+      if (r.ziel) { S.geloest.licht = true; S.buchst[1] = 'A'; hud(); setTimeout(function () { zeige('<p class="schild">Saal 2 · Lichtlabor</p><h2>Treffer! Der Sensor piept.</h2><p>Das LED-Licht erreicht den Sensor. Der zweite Buchstabe des Lösungsworts leuchtet auf: <b class="mono" style="font-size:22px">A</b></p>' + (S.geloest.label ? '' : '<p>Für Tür B fehlt noch die <b>Label-Wand</b>.</p>') + '<div class="zeile">' + knopfZu() + '</div>'); saal2Pruefen(); }, 700); }
+    }
+    zeige('<p class="schild">Saal 2 · Lichtlabor</p><h2>Spiegel-Rätsel</h2><p>Tippt auf die Spiegel, um sie zu drehen. Lenkt das Licht der LED zum <b>Sensor</b> oben rechts.</p><div id="spg"></div><div class="zeile">' + knopfZu() + '</div>');
+    male();
+    taf.querySelector('#spg').addEventListener('click', function (ev) { var f = ev.target.closest('.feld'); if (!f || S.geloest.licht) return; var k = f.dataset.k; SPG[k] = SPG[k] === '/' ? '\\' : '/'; male(); });
+    taf.querySelector('#spg').addEventListener('keydown', function (ev) { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList.contains('feld')) { ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click', {bubbles: true})); } });
+  }
+  // ---------- Saal 2: Label-Wand ----------
+  var PZ = null;
+  function teil(n) { var x = (n % 3) * 100, y = Math.floor(n / 3) * 100; return '<svg viewBox="' + x + ' ' + y + ' 100 100" aria-hidden="true"><use href="#labelbild"/></svg>'; }
+  function labelwand() {
+    if (S.geloest.label) return zeige('<p class="schild">Saal 2 · Label-Wand</p><h2>Gelöst</h2><p>' + (S.geloest.licht ? 'Tür B ist offen.' : 'Jetzt fehlt noch das <b>Lichtlabor</b>.') + '</p><div class="zeile">' + knopfZu() + '</div>');
+    if (!S.geloest.puzzle) {
+      if (!PZ) { PZ = [0, 1, 2, 3, 4, 5, 6, 7, 8]; var leer = 8; for (var i = 0; i < 80 || PZ.join() === '0,1,2,3,4,5,6,7,8'; i++) { var nb = [leer - 3, leer + 3, leer % 3 ? leer - 1 : -1, leer % 3 < 2 ? leer + 1 : -1].filter(function (q) { return q >= 0 && q < 9; }); var w = nb[Math.floor(Math.random() * nb.length)]; PZ[leer] = PZ[w]; PZ[w] = 8; leer = w; } }
+      zeige('<p class="schild">Saal 2 · Label-Wand</p><h2>Das zerrissene Energielabel</h2><svg class="vorschau" viewBox="0 0 300 300" aria-hidden="true"><use href="#labelbild"/></svg><p>Jemand hat die Energielabels zweier Kühlschränke zerschnitten. Schiebt die Teile, bis die Labels wieder lesbar sind. Tippt auf ein Teil neben der Lücke.</p><div class="puzzle" id="pz"></div><div class="zeile">' + knopfZu() + '</div>');
+      function maleP() { taf.querySelector('#pz').innerHTML = PZ.map(function (n, p) { return n === 8 ? '<button type="button" class="leer" disabled aria-label="Lücke"></button>' : '<button type="button" data-p="' + p + '" aria-label="Teil ' + (n + 1) + '">' + teil(n) + '</button>'; }).join(''); }
+      maleP();
+      taf.querySelector('#pz').addEventListener('click', function (ev) { var b = ev.target.closest('button[data-p]'); if (!b) return; var p = +b.dataset.p, l = PZ.indexOf(8);
+        var nach = (Math.abs(p - l) === 3) || (Math.abs(p - l) === 1 && Math.floor(p / 3) === Math.floor(l / 3)); if (!nach) return;
+        PZ[l] = PZ[p]; PZ[p] = 8; maleP();
+        if (PZ.join() === '0,1,2,3,4,5,6,7,8') { S.geloest.puzzle = true; hud(); setTimeout(labelwand, 500); } });
+      return;
+    }
+    var bild = '<svg viewBox="0 0 300 300" style="width:min(260px,100%);display:block;margin:10px auto" role="img" aria-label="Kühlschrank A: 100 kWh pro Jahr, Kühlschrank B: 250 kWh pro Jahr"><use href="#labelbild"/></svg>';
+    if (S.modus === 'einstieg') {
+      zeige('<p class="schild">Saal 2 · Label-Wand</p><h2>Die Labels sind wieder lesbar!</h2>' + bild + '<div id="wq"></div><p class="meldung" aria-live="polite"></p><div class="zeile">' + knopfZu() + '</div>');
+      return wahl([{t: 'Welcher Kühlschrank braucht mehr Energie?', opts: ['A', 'B'], hash: '1njpt72'}, {t: 'Wie viele kWh braucht B im Jahr mehr als A?', opts: ['150', '250', '350'], hash: 'o8y7cu'}], labelGeschafft, 'Rechnet 250 minus 100.', 'label');
+    }
+    var r = rollen(4, 'kr');
+    zeige('<p class="schild">Saal 2 · Label-Wand</p><h2>Die Labels sind wieder lesbar!</h2>' + bild + '<p>Wie viel <b>mehr Stromkosten</b> verursacht Kühlschrank B in einem Jahr als Kühlschrank A (0,37 € pro kWh)? Rechnet auf dem Blatt (Saal 2 b).</p><p>Code: der Betrag ohne Komma, z. B. 12,34 € → 1 2 3 4.</p>' + r.html +
+      '<p class="meldung" aria-live="polite"></p><div class="zeile">' + knopfZu() + '<button class="btn go" type="button" id="pr">Code prüfen</button></div>');
+    r.bind();
+    taf.querySelector('#pr').onclick = function () { if (H(r.wert()) === '1y2j597') labelGeschafft(); else fehler('label', 'Unterschied: 250 kWh − 100 kWh. Dann mal 0,37 €.', taf); };
+  }
+  function labelGeschafft() {
+    S.geloest.label = true; S.buchst[2] = 'W'; hud();
+    zeige('<p class="schild">Saal 2 · Label-Wand</p><h2>Richtig gerechnet!</h2><p>Hinter dem Label klickt ein Schloss. Der dritte Buchstabe des Lösungsworts: <b class="mono" style="font-size:22px">W</b></p>' + (S.geloest.licht ? '' : '<p>Für Tür B fehlt noch das <b>Lichtlabor</b>.</p>') + '<div class="zeile">' + knopfZu() + '</div>');
+    saal2Pruefen();
+  }
+  function saal2Pruefen() { if (S.geloest.licht && S.geloest.label && !S.geloest.s2) { S.geloest.s2 = true; TUER.b.offen = true; if (S.inv.indexOf('karteB') < 0) S.inv.push('karteB'); hud(); } }
+
+  // ---------- Saal 3: Faktencheck-Kino ----------
+  function kino() {
+    if (S.geloest.s3) return zeige('<p class="schild">Saal 3 · Faktencheck-Kino</p><h2>Tür C ist offen</h2><p>Der Weg zum <b>Tresor</b> ist frei.</p><div class="zeile">' + knopfZu() + '</div>');
+    if (!S.geloest.kinoCode) {
+      var film = '<p>Auf der Leinwand läuft ein Video. Eine Person behauptet: <b>„Eine Lichterkette mit 5 W kostet im Dezember über 100 €, wenn sie jeden Tag 8 Stunden brennt!“</b></p>';
+      if (S.modus === 'einstieg') {
+        zeige('<p class="schild">Saal 3 · Faktencheck-Kino</p><h2>Stimmt das?</h2>' + film + '<p>Die Lichterkette braucht im Dezember <b>1,24 kWh</b>. 1 kWh kostet 0,37 €.</p><div id="wq"></div><p class="meldung" aria-live="polite"></p><div class="zeile">' + knopfZu() + '</div>');
+        return wahl([{t: 'Was kostet die Lichterkette im Dezember?', opts: ['0,46 €', '4,60 €', '46 €'], hash: '4bis8a'}], function () { S.geloest.kinoCode = true; hud(); kino(); }, 'Rechnet 1,24 mal 0,37.', 'kino');
+      }
+      var r = rollen(2, 'kc');
+      zeige('<p class="schild">Saal 3 · Faktencheck-Kino · Film 1</p><h2>Stimmt das?</h2>' + film + '<p>Rechnet auf dem Blatt (Saal 3): Wie viel kostet die Lichterkette im Dezember (31 Tage, 0,37 € pro kWh)?</p><p>Code: die Kosten in <b>Cent</b> (gerundet).</p>' + r.html +
+        '<p class="meldung" aria-live="polite"></p><div class="zeile">' + knopfZu() + '<button class="btn go" type="button" id="pr">Code prüfen</button></div>');
+      r.bind();
+      taf.querySelector('#pr').onclick = function () { if (H(r.wert().replace(/^0+/, '')) === 'zlc0ba') { S.geloest.kinoCode = true; hud(); kino(); } else fehler('kino', '5 W = 0,005 kW. Energie: 0,005 kW · 8 h · 31 = 1,24 kWh. Dann mal 0,37 € und in Cent umrechnen.', taf); };
+      return;
+    }
+    var PL = [['FILM 1', 'Eine Lichterkette mit 5 W kostet im Dezember über 100 €.'], ['FILM 2', 'Ein Kühlschrank braucht an einem Tag mehr Energie als ein Wasserkocher.'], ['FILM 3', 'Eine LED macht aus derselben Energie mehr Licht als eine Glühlampe.']];
+    var urt = ['', '', ''];
+    zeige('<p class="schild">Saal 3 · Faktencheck-Kino</p><h2>Die Filmrollen</h2><p>Die Lichterkette kostet nur etwa <b>46 Cent</b>! Im Archiv liegen drei Filmrollen. Beurteilt jede Behauptung – mit dem, was ihr in Saal 1 bis 3 herausgefunden habt. Nur wenn alle Urteile stimmen, öffnet sich Tür C.</p>' +
+      '<div class="plakate" id="pk">' + PL.map(function (p, i) { return '<div class="plakat"><span class="film">🎞️ ' + p[0] + '</span><p>„' + p[1] + '“</p><div class="urteil" data-i="' + i + '"><button type="button" data-u="j" aria-pressed="false">stimmt</button><button type="button" data-u="n" aria-pressed="false">stimmt nicht</button></div></div>'; }).join('') + '</div>' +
+      '<p class="meldung" aria-live="polite"></p><div class="zeile">' + knopfZu() + '<button class="btn go" type="button" id="pr">Urteile prüfen</button></div>');
+    taf.querySelector('#pk').addEventListener('click', function (ev) { var b = ev.target.closest('button[data-u]'); if (!b) return; var u = b.parentNode; urt[+u.dataset.i] = b.dataset.u; u.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
+    taf.querySelector('#pr').onclick = function () { if (urt.indexOf('') >= 0) { var m = taf.querySelector('.meldung'); m.className = 'meldung falsch'; m.textContent = 'Beurteilt erst alle drei Filme.'; return; }
+      if (H(urt.join('')) === 'q3cvsm') kinoGeschafft(); else fehler('rollen', 'Film 1 habt ihr gerade nachgerechnet. Film 2: Denkt an das Geräte-Regal in Saal 1. Film 3: Denkt an das Lichtlabor.', taf); };
+  }
+  function kinoGeschafft() {
+    S.geloest.s3 = true; TUER.c.offen = true; S.buchst[3] = 'T'; if (S.inv.indexOf('karteC') < 0) S.inv.push('karteC'); hud();
+    zeige('<p class="schild">Saal 3 · Faktencheck-Kino</p><h2>Faktencheck bestanden!</h2><p>Film 1 war Unsinn – Film 2 und 3 stimmen. Im Kino geht das Licht an, und <b>Tür C</b> öffnet sich. Ihr bekommt die <b>Schlüsselkarte C 🔑</b> und den letzten Buchstaben: <b class="mono" style="font-size:22px">T</b></p><p>Jetzt zum <b>Tresor</b>!</p><div class="zeile">' + knopfZu() + '</div>');
+  }
+  // ---------- Tresor ----------
+  var EFD = null;
+  function tresor() {
+    if (S.geloest.tresor) return urkunde();
+    if (!S.geloest.efd) {
+      var K = [['ee', 'elektrische Energie'], ['wk', 'Wasserkocher'], ['tw', 'thermische Energie im Wasser (genutzt)'], ['tl', 'thermische Energie an Luft und Kocher (nicht genutzt)'], ['le', 'Lageenergie'], ['led', 'LED']];
+      var ZIEL = {ein: 'ee', wandler: 'wk', aus1: 'tw', aus2: 'tl'};
+      EFD = {ein: null, wandler: null, aus1: null, aus2: null}; var gew = null;
+      function txt(id) { return K.filter(function (k) { return k[0] === id; })[0][1]; }
+      function male() {
+        var sl = function (n, cls) { return '<div class="slot ' + (cls || '') + (EFD[n] ? ' voll' : '') + '" data-s="' + n + '" role="button" tabindex="0">' + (EFD[n] ? txt(EFD[n]) : '?') + '</div>'; };
+        taf.querySelector('#efd').innerHTML = '<div class="efdlegen">' + sl('ein') + '<span class="pfeil">→</span>' + sl('wandler', 'wandler') + '</div><div class="efdlegen"><span></span><span class="pfeil">↘</span><div style="display:grid;gap:8px">' + sl('aus1') + sl('aus2') + '</div></div>';
+        var used = Object.keys(EFD).map(function (k) { return EFD[k]; });
+        taf.querySelector('#kach').innerHTML = K.map(function (k) { return '<button type="button" data-k="' + k[0] + '" aria-pressed="' + (gew === k[0]) + '"' + (used.indexOf(k[0]) >= 0 ? ' disabled' : '') + '>' + k[1] + '</button>'; }).join('');
+      }
+      zeige('<p class="schild">Tresor · Ausgang</p><h2>Das Energiefluss-Schloss</h2><p>Der Tresor ist mit einem Energieflussdiagramm gesichert – vom <b>Wasserkocher</b>. Tippt erst ein Kärtchen an, dann das Feld, in das es gehört. Zwei Kärtchen passen nicht.</p><div id="efd"></div><div class="kacheln" id="kach"></div><p class="meldung" aria-live="polite"></p><div class="zeile">' + knopfZu() + '<button class="btn" type="button" id="lo">Leeren</button><button class="btn go" type="button" id="pr">Prüfen</button></div>');
+      male();
+      taf.querySelector('#kach').addEventListener('click', function (ev) { var b = ev.target.closest('button[data-k]'); if (!b) return; gew = b.dataset.k; male(); });
+      taf.querySelector('#efd').addEventListener('click', function (ev) { var sl = ev.target.closest('.slot'); if (!sl) return; var n = sl.dataset.s; if (gew) { EFD[n] = gew; gew = null; } else EFD[n] = null; male(); });
+      taf.querySelector('#efd').addEventListener('keydown', function (ev) { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList.contains('slot')) { ev.preventDefault(); ev.target.click(); } });
+      taf.querySelector('#lo').onclick = function () { EFD = {ein: null, wandler: null, aus1: null, aus2: null}; gew = null; male(); };
+      taf.querySelector('#pr').onclick = function () {
+        var ok = EFD.ein === 'ee' && EFD.wandler === 'wk' && ((EFD.aus1 === 'tw' && EFD.aus2 === 'tl') || (EFD.aus1 === 'tl' && EFD.aus2 === 'tw'));
+        if (ok) { S.geloest.efd = true; hud(); tresor(); } else fehler('efd', 'Hinein geht die Energie aus der Steckdose. Der Kasten ist das Gerät. Heraus kommt zweimal thermische Energie: einmal genutzt, einmal nicht.', taf); };
+      return;
+    }
+    var fehlt = S.buchst.indexOf('') >= 0;
+    zeige('<p class="schild">Tresor · Ausgang</p><h2>Das Lösungswort</h2><p>Das Energiefluss-Schloss ist offen! Jetzt fehlt nur noch das <b>Lösungswort</b> aus euren vier Buchstaben. Bringt sie in die richtige Reihenfolge: Es ist die Einheit der Leistung.</p>' + (fehlt ? '<p><b>Euch fehlen noch Buchstaben.</b> Löst zuerst alle Säle.</p>' : '') +
+      '<p style="text-align:center"><input class="wortfeld" id="wf" maxlength="6" autocomplete="off" spellcheck="false" aria-label="Lösungswort"></p><p class="meldung" aria-live="polite"></p><div class="zeile">' + knopfZu() + '<button class="btn go" type="button" id="pr">Tresor öffnen</button></div>');
+    taf.querySelector('#wf').addEventListener('keydown', function (e) { if (e.key === 'Enter') taf.querySelector('#pr').click(); });
+    taf.querySelector('#pr').onclick = function () { if (H(taf.querySelector('#wf').value.trim().toUpperCase()) === '1tnkpwc') { S.geloest.tresor = true; hud(); urkunde(); } else fehler('wort', 'Die Buchstaben stehen oben im Lösungswort-Feld. Die Einheit der Leistung ist nach James … benannt.', taf); };
+  }
+  function sterne() { var n = S.akku >= 70 ? 3 : S.akku >= 40 ? 2 : 1; return n; }
+  function urkunde() {
+    var c = document.createElement('canvas'); c.width = 1200; c.height = 850; var g = c.getContext('2d'), f = FIG[S.fig];
+    g.fillStyle = '#f4efe2'; g.fillRect(0, 0, 1200, 850); g.strokeStyle = '#c9b37a'; g.lineWidth = 18; g.strokeRect(20, 20, 1160, 810); g.lineWidth = 2; g.strokeRect(48, 48, 1104, 754);
+    g.fillStyle = '#0e3b5c'; g.textAlign = 'center'; g.font = '800 30px Stencil, Carlito, sans-serif'; g.fillText('ENERGIEMUSEUM · NACHTSCHICHT', 600, 130);
+    g.font = '800 76px Stencil, Carlito, sans-serif'; g.fillText('URKUNDE', 600, 230);
+    g.font = '28px Carlito, sans-serif'; g.fillStyle = '#1d2733'; g.fillText('Ihr habt alle Schlösser geknackt und das Museum verlassen.', 600, 300);
+    g.font = '700 40px Carlito, sans-serif'; g.fillText('Ehren-Kuratorinnen und Ehren-Kuratoren', 600, 370); g.font = '28px Carlito, sans-serif'; g.fillText('der Ausstellung „Energie im Alltag“', 600, 412);
+    g.font = '70px Carlito, sans-serif'; g.fillStyle = '#e0a800'; var n = sterne(); g.fillText('★'.repeat(n) + '☆'.repeat(3 - n) + (S.geloest.geheim ? '  ✦' : ''), 600, 520);
+    g.fillStyle = '#1d2733'; g.font = '26px Carlito, sans-serif'; g.fillText('Notstrom-Akku am Ende: ' + S.akku + ' %   ·   Niveau: ' + (S.modus === 'basis' ? 'Basis' : 'Einstieg') + (S.geloest.geheim ? '   ·   ★ Geheimkammer gefunden' : ''), 600, 575);
+    g.font = '600 54px Plan, monospace'; g.fillStyle = '#0e3b5c'; g.fillText('W A T T', 600, 670);
+    g.font = '20px Carlito, sans-serif'; g.fillStyle = '#6b5a2a'; g.fillText('Physik 9/10 · Energie · Phase 2 · ' + new Date().toLocaleDateString('de-DE'), 600, 760);
+    g.save(); g.translate(1050, 700); g.scale(3, 3); g.rotate(-Math.PI / 2); g.lineWidth = 1.5; g.strokeStyle = f.s; g.fillStyle = f.k; g.beginPath(); g.ellipse(0, 0, 11, 15, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = f.sch; g.beginPath(); g.moveTo(4, -7); g.quadraticCurveTo(14, -6, 14, 0); g.quadraticCurveTo(14, 6, 4, 7); g.closePath(); g.fill(); g.stroke(); g.fillStyle = f.m; g.beginPath(); g.arc(-1, 0, 8.5, 0, 7); g.fill(); g.stroke(); g.restore();
+    var url = c.toDataURL('image/png');
+    zeige('<p class="schild">Tresor · Ausgang</p><h2>Geschafft – ihr seid frei!</h2><p>Der Tresor öffnet sich, dahinter liegt der Notausgang. Tragt das Lösungswort auf eurem Blatt ein.</p><img class="urkunde" src="' + url + '" alt="Urkunde: Ehren-Kuratorinnen und Ehren-Kuratoren, ' + n + ' von 3 Sternen, Lösungswort WATT">' +
+      '<div class="zeile"><a class="btn" href="' + url + '" download="Urkunde_Energiemuseum.png" style="text-decoration:none">Urkunde speichern</a>' + knopfZu() + '</div>');
+  }
+
+  // ---------- ★ Geheimkammer ----------
+  function schalter() {
+    if (!S.geloest.schalter) { S.geloest.schalter = true; TUER.geheim.offen = true; hud(); }
+    zeige('<p class="schild">Saal 2 · ???</p><h2>Ein versteckter Schalter!</h2><p>Im Licht eurer Taschenlampe entdeckt ihr einen kleinen gelben Schalter. Klack – in der Wand unten öffnet sich eine geheime Tür.</p><p><b>★ Die Geheimkammer ist freiwillig.</b> Dort gibt es zwei knifflige Aufgaben und einen Bonus für eure Urkunde.</p><div class="zeile">' + knopfZu() + '</div>');
+  }
+  var ROHR = null;
+  var ROHR_LOES = {'0,0': ['g', 1], '0,1': ['t', 0], '0,2': ['g', 1], '0,3': ['g', 1], '1,1': ['k', 0], '1,2': ['k', 2], '2,2': ['g', 0]};
+  function rohrOff(typ, rot) { var b = typ === 'g' ? [0, 2] : typ === 'k' ? [0, 1] : [3, 1, 2]; return b.map(function (d) { return (d + rot) % 4; }); }
+  function rohre() {
+    if (S.geloest.rohre) return zeige('<p class="schild">★ Geheimkammer · Rohrleitungen</p><h2>Die Energie fließt</h2><p>Genutzt 75 % · nicht genutzt 25 %.</p><div class="zeile">' + knopfZu() + '</div>');
+    if (!S.geloest.rohrCode) {
+      var aufg = '<p>Ein Wasserkocher bekommt <b>0,12 kWh</b> elektrische Energie. Im Wasser kommen <b>0,09 kWh</b> als thermische Energie an.</p>';
+      if (S.modus === 'einstieg') {
+        zeige('<p class="schild">★ Geheimkammer · Rohrleitungen</p><h2>Wie gut ist der Wasserkocher?</h2>' + aufg + '<div id="wq"></div><p class="meldung" aria-live="polite"></p><div class="zeile">' + knopfZu() + '</div>');
+        return wahl([{t: 'Wie groß ist der Wirkungsgrad?', opts: ['25 %', '75 %', '133 %'], hash: '17oke3b'}], function () { S.geloest.rohrCode = true; hud(); rohre(); }, 'Genutzt geteilt durch zugeführt: 0,09 : 0,12.', 'rohr');
+      }
+      var r = rollen(2, 'rc');
+      zeige('<p class="schild">★ Geheimkammer · Rohrleitungen</p><h2>Das Wirkungsgrad-Ventil</h2>' + aufg + '<p><b>Berechnet</b> den Wirkungsgrad auf dem Blatt (★ Geheimkammer a). Code: der Wirkungsgrad in Prozent.</p>' + r.html +
+        '<p class="meldung" aria-live="polite"></p><div class="zeile">' + knopfZu() + '<button class="btn go" type="button" id="pr">Code prüfen</button></div>');
+      r.bind();
+      taf.querySelector('#pr').onclick = function () { if (H(r.wert().replace(/^0+/, '')) === '48wl14') { S.geloest.rohrCode = true; hud(); rohre(); } else fehler('rohr', 'η = E_nutz : E_zu = 0,09 kWh : 0,12 kWh. Das Ergebnis mal 100 ergibt Prozent.', taf); };
+      return;
+    }
+    if (!ROHR) { ROHR = {}; var typen = ['g', 'k', 't'];
+      for (var y = 0; y < 3; y++) for (var x = 0; x < 4; x++) { var k = y + ',' + x, l = ROHR_LOES[k]; ROHR[k] = l ? [l[0], (l[1] + 1 + Math.floor(Math.random() * 3)) % 4] : [typen[(x + y) % 3], Math.floor(Math.random() * 4)]; } }
+    function verbunden() {
+      // Quelle links an (0,0) Richtung W; Ziele: rechts an (0,3) [E], unten an (2,2) [S]
+      var D = [[-1, 0], [0, 1], [1, 0], [0, -1]], gesehen = {}, q = [], zA = false, zB = false;
+      if (rohrOff.apply(null, ROHR['0,0']).indexOf(3) < 0) return [false, false, {}];
+      q.push([0, 0]); gesehen['0,0'] = 1;
+      while (q.length) { var c = q.shift(), k = c[0] + ',' + c[1], off = rohrOff.apply(null, ROHR[k]);
+        off.forEach(function (d) { var ny = c[0] + D[d][0], nx = c[1] + D[d][1];
+          if (k === '0,3' && d === 1) zA = true; if (k === '2,2' && d === 2) zB = true;
+          if (ny < 0 || nx < 0 || ny > 2 || nx > 3) return; var nk = ny + ',' + nx; if (gesehen[nk]) return;
+          if (rohrOff.apply(null, ROHR[nk]).indexOf((d + 2) % 4) >= 0) { gesehen[nk] = 1; q.push([ny, nx]); } }); }
+      return [zA, zB, gesehen];
+    }
+    function teilSvg(typ, rot, an) {
+      var c = an ? '#ff7a6b' : '#7f98b2', p = {g: 'M32 0 V64', k: 'M32 0 V32 H64', t: 'M0 32 H64 M32 32 V64'}[typ];
+      return '<svg viewBox="0 0 64 64" style="transform:rotate(' + (rot * 90) + 'deg)"><path d="' + p + '" stroke="' + c + '" stroke-width="14" fill="none" stroke-linecap="round"/><circle cx="32" cy="32" r="7" fill="' + c + '"/></svg>';
+    }
+    function male() {
+      var v = verbunden();
+      var h = '';
+      for (var y = 0; y < 3; y++) { h += '<span class="lab" style="text-align:right">' + (y === 0 ? 'Eingang →' : '') + '</span>';
+        for (var x = 0; x < 4; x++) { var k = y + ',' + x; h += '<button type="button" data-k="' + k + '" aria-label="Rohrstück drehen">' + teilSvg(ROHR[k][0], ROHR[k][1], !!v[2][k]) + '</button>'; }
+        h += '<span class="lab">' + (y === 0 ? (v[0] ? '→ ✓ genutzt' : '→ genutzt') : '') + '</span>'; }
+      h += '<span></span><span></span><span></span><span class="lab" style="text-align:center;white-space:nowrap">' + (v[1] ? '↓ ✓ nicht genutzt' : '↓ nicht genutzt') + '</span><span></span><span></span>';
+      taf.querySelector('#rg').innerHTML = h;
+      if (v[0] && v[1]) { S.geloest.rohre = true; hud(); setTimeout(function () { zeige('<p class="schild">★ Geheimkammer · Rohrleitungen</p><h2>Zisch – die Energie fließt!</h2><p>Vom Wasserkocher fließen <b>75 %</b> als thermische Energie ins Wasser (genutzt), <b>25 %</b> gehen an Luft und Kocher verloren. Im Energieflussdiagramm wäre der Pfeil „genutzt“ dreimal so breit wie „nicht genutzt“.</p>' + (S.geloest.kasse ? '' : '<p>Habt ihr schon die <b>Spardose</b> untersucht?</p>') + '<div class="zeile">' + knopfZu() + '</div>'); geheimPruefen(); }, 600); }
+    }
+    zeige('<p class="schild">★ Geheimkammer · Rohrleitungen</p><h2>Das Rohr-Rätsel</h2><p>Richtig: <b>75 %</b>! Dreht die Rohrstücke, bis die Energie vom Eingang links zu beiden Ausgängen fließt: <b>genutzt</b> (rechts oben) und <b>nicht genutzt</b> (unten).</p>' +
+      '<div class="rohre" id="rg"></div><p style="font-size:13px;margin:8px 0 0">Rot leuchtet, wo die Energie schon ankommt.</p><div class="zeile">' + knopfZu() + '</div>');
+    male();
+    taf.querySelector('#rg').addEventListener('click', function (ev) { var b = ev.target.closest('button[data-k]'); if (!b || S.geloest.rohre) return; var k = b.dataset.k; ROHR[k][1] = (ROHR[k][1] + 1) % 4; male(); });
+  }
+  function kasse() {
+    if (S.geloest.kasse) return zeige('<p class="schild">★ Geheimkammer · Spardose</p><h2>Die Spardose ist offen</h2><div class="zeile">' + knopfZu() + '</div>');
+    zeige('<p class="schild">★ Geheimkammer · Spardose</p><h2>Lohnt sich die LED?</h2><p>Eine LED-Lampe kostet <b>6 € mehr</b> als eine Glühlampe. Dafür spart sie <b>5 € Stromkosten pro Jahr</b>. Rechnet auf dem Blatt (★ Geheimkammer b): Nach wie vielen Jahren hat sich der höhere Preis ausgeglichen?</p><div id="wq"></div><p class="meldung" aria-live="polite"></p><div class="zeile">' + knopfZu() + '</div>');
+    wahl([{t: 'Ab wann spart ihr mit der LED insgesamt Geld?', opts: ['im 1. Jahr', 'im 2. Jahr', 'im 6. Jahr'], hash: '1r2orh5'}], function () {
+      S.geloest.kasse = true; hud(); zeige('<p class="schild">★ Geheimkammer · Spardose</p><h2>Kling! Die Spardose springt auf.</h2><p>6 € : 5 € pro Jahr = 1,2 Jahre. Im 2. Jahr hat die LED ihren Mehrpreis wieder eingespart – und danach spart sie jedes Jahr weiter.</p><div class="zeile">' + knopfZu() + '</div>'); geheimPruefen(); }, '6 € geteilt durch 5 € pro Jahr. Nach einem Jahr sind erst 5 € gespart.', 'kasse');
+  }
+  function geheimPruefen() { if (S.geloest.rohre && S.geloest.kasse && !S.geloest.geheim) { S.geloest.geheim = true; hud(); } }
+  // ---------- Start ----------
+  function starte(neu) {
+    if (neu) { var f = S.fig, m = S.modus; S = neuerStand(); S.fig = f; S.modus = m; reihe = null; }
+    TUER.a.offen = !!S.geloest.zaehler; TUER.a.auf = TUER.a.offen ? 1 : 0; TUER.b.offen = !!S.geloest.s2; TUER.b.auf = TUER.b.offen ? 1 : 0; TUER.c.offen = !!S.geloest.s3; TUER.c.auf = TUER.c.offen ? 1 : 0; TUER.geheim.offen = !!S.geloest.schalter; TUER.geheim.auf = TUER.geheim.offen ? 1 : 0;
+    document.getElementById('start').hidden = true; document.getElementById('spiel').hidden = false; hud(); cv.setAttribute('tabindex', '0'); cv.focus();
+  }
+  document.getElementById('los').onclick = function () { starte(true); };
+  document.getElementById('weiter').onclick = function () { starte(false); };
+  var neuB = document.getElementById('neu'), neuScharf = false;
+  neuB.onclick = function () { if (!neuScharf) { neuScharf = true; neuB.textContent = 'Wirklich? Nochmal tippen'; setTimeout(function () { neuScharf = false; neuB.textContent = 'Neu starten'; }, 3000); return; } try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); };
+  requestAnimationFrame(schritt);
+})();
+</script>
+</div>
+</body>
+</html>

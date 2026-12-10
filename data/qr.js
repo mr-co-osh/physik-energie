@@ -26,6 +26,11 @@ window.QR = {
     "ziel": "Check your understanding 10A – Hilfen und Lösungen",
     "url": "cyu/10a.html"
   },
+  "nm4k": {
+    "blatt": "PHY-ENE-09E_ESCAPEROOM",
+    "ziel": "Escaperoom „Nachts im Energiemuseum“ (freiwillig, nicht auf der Lernseite verlinkt)",
+    "url": "nachtmuseum/"
+  },
   "mven": {
     "blatt": "PHY-ENE-05A_ACHTERBAHN",
     "ziel": "Achterbahn-Prüfstand (Simulation, Freischalt-Code aus 05A)",
