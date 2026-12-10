@@ -128,6 +128,27 @@
   #fluss text.w { fill: #1f1f1f; }
   #fluss .box { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
   #ob button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .niv { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .niv .lbl { font-weight: 700; color: var(--muted); }
+  .wbar { display: block; height: 8px; border-radius: 4px; background: var(--line); margin-top: 6px; overflow: hidden; }
+  .wbar i { display: block; height: 100%; background: var(--blue); border-radius: 4px; transition: width .3s; }
+  .ein-only { display: none; }
+  body.ein .ein-only { display: block; }
+  body.ein .basis-only { display: none !important; }
+  .beob { background: var(--bg); border-left: 4px solid var(--green-d); border-radius: 6px; padding: 12px 14px; }
+  body.ein .beob { display: flex; flex-direction: column; gap: 12px; }
+  .beob h3 { margin: 0; font-size: 17px; color: var(--ink); text-transform: none; letter-spacing: 0; }
+  .aufg { display: flex; flex-direction: column; gap: 8px; }
+  .aufg p { margin: 0; }
+  .aufg .q { font-weight: 700; }
+  .aufg .q .ok { color: var(--green-d); }
+  .aufg .ans { display: flex; flex-wrap: wrap; gap: 6px; }
+  .aufg .ans button { font: 600 15px var(--f-text); padding: 8px 12px; min-height: 40px; border-radius: 10px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; text-align: left; }
+  .aufg .ans button.r { border-color: var(--green-d); }
+  .aufg .ans button.f { border-color: #D64541; }
+  .aufg .fb { font-size: 15px; }
+  .aufg .fb.r { color: var(--green-d); }
+  .beob .reset { align-self: flex-start; font: 600 14px var(--f-text); background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; padding: 6px 0; min-height: 32px; }
   .wip { padding: 30px; text-align: center; color: var(--muted); }
 </style>
 </head>
@@ -139,8 +160,11 @@
     <nav class="tabs" aria-label="Bereich wählen">
       <a href="#rueck" data-t="rueck">Rückstrahlung</a>
       <a href="#treibhaus" data-t="treibhaus">Treibhauseffekt</a>
-      <a href="#eis" data-t="eis" class="star">★ Eis schmilzt</a>
+      <a href="#eis" data-t="eis" class="star basis-only">★ Eis schmilzt</a>
     </nav>
+    <div class="niv"><span class="lbl">Niveau</span>
+      <div class="seg" id="niveau" role="group" aria-label="Niveau"><button type="button" data-v="ein" aria-pressed="false">Einstieg</button><button type="button" data-v="basis" aria-pressed="true">Basis</button></div>
+    </div>
   </section>
   <section class="panel main" id="p-lab">
     <svg class="scene" id="scene" viewBox="0 0 940 440" role="img" aria-labelledby="sc-t">
@@ -186,17 +210,18 @@
         <div class="ctrl" data-mode="treibhaus">
           <label for="gas">Treibhausgase</label><output id="gas-o">natürlich</output>
           <input type="range" id="gas" min="0" max="3" step="1" value="1" list="gas-l">
-          <div class="stops" aria-hidden="true"><span>ohne</span><span>natürlich</span><span>heute</span><span>mehr</span></div>
+          <div class="stops" aria-hidden="true" id="gas-st"><span>ohne</span><span>natürlich</span><span>heute</span><span>mehr</span></div>
         </div>
       </div>
       <div class="nums">
         <div class="num"><b id="n-t">+15 °C</b><span id="n-t-l">mittlere Temperatur an der Oberfläche</span></div>
-        <div class="num"><b id="n-a">30 %</b><span>Sonnenlicht zurückgeworfen</span></div>
-        <div class="num"><b id="n-r">39 %</b><span id="n-r-l">Wärmestrahlung zur Erde zurück</span></div>
+        <div class="num"><b id="n-a">30 %</b><span id="n-a-l">Sonnenlicht zurückgeworfen</span><span class="wbar ein-only" aria-hidden="true"><i id="b-a"></i></span></div>
+        <div class="num"><b id="n-r">39 %</b><span id="n-r-l">Wärmestrahlung zur Erde zurück</span><span class="wbar ein-only" aria-hidden="true"><i id="b-r"></i></span></div>
       </div>
     </div>
     <p class="hint" id="hint"></p>
-    <div class="views" style="--n:4"><button type="button" aria-pressed="false" data-v="bauteile">Was ist was?</button><button type="button" aria-pressed="false" data-v="fluss">Energiefluss</button><button type="button" aria-pressed="false" data-v="steck">Steckbrief</button><button type="button" aria-pressed="false" data-v="grenzen">Modellgrenzen</button></div>
+    <div class="beob ein-only" id="beob"><h3>Beobachte</h3><div id="beob-l" style="display:flex;flex-direction:column;gap:14px"></div><button type="button" class="reset" id="beob-reset">Aufgaben zurücksetzen</button></div>
+    <div class="views" style="--n:4"><button type="button" aria-pressed="false" data-v="bauteile">Was ist was?</button><button type="button" aria-pressed="false" data-v="fluss">Energiefluss</button><button type="button" aria-pressed="false" data-v="steck">Steckbrief</button><button type="button" aria-pressed="false" data-v="grenzen" id="vb-grenzen">Modellgrenzen</button></div>
     <div class="view" id="v-bauteile" hidden>
       <p class="parts-head">Tippe einen Begriff an. Er wird im Bild markiert.</p>
       <div class="chips" id="teile"></div>
@@ -205,10 +230,19 @@
     <div class="view" id="v-fluss" hidden>
       <div class="flow"><svg class="fluss" id="fluss" viewBox="0 0 720 300" role="img" aria-label="Energieflussdiagramm Strahlungshaushalt"></svg></div>
       <p id="fluss-n" style="margin:0"></p>
-      <p class="note">Alle Werte in Prozent des Sonnenlichts, das die Erde erreicht. Sonnenlicht orange, Wärmestrahlung rot.</p>
+      <p class="note basis-only">Alle Werte in Prozent des Sonnenlichts, das die Erde erreicht. Sonnenlicht orange, Wärmestrahlung rot.</p><p class="note ein-only">Sonnenlicht orange, Wärmestrahlung rot. Je breiter der Pfeil, desto mehr Energie.</p>
     </div>
     <div class="view" id="v-steck" hidden>
-      <ol>
+      <div class="ein-only">
+        <ol>
+          <li>Die <strong>Sonne</strong> schickt <strong>Sonnenlicht</strong> zur Erde.</li>
+          <li><strong>Helle Flächen</strong> werfen viel Licht zurück. <strong>Dunkle Flächen</strong> nehmen viel Licht auf und werden warm.</li>
+          <li>Die warme Erde gibt <strong>Wärmestrahlung</strong> ab.</li>
+          <li><strong>Treibhausgase</strong> schicken einen Teil der Wärmestrahlung zurück zur Erde. Mit mehr Treibhausgasen wird die Erde wärmer.</li>
+        </ol>
+        <p class="partinfo"><b>Wortspeicher:</b> Sonnenlicht | zurückwerfen | Wärmestrahlung | Treibhausgase</p>
+      </div>
+      <ol class="basis-only">
         <li>Die <strong>Sonne</strong> strahlt <strong>Strahlungsenergie</strong> (Sonnenlicht) zur Erde.</li>
         <li>Etwa 30 % werden an hellen Flächen, Wolken, Eis und Schnee <strong>zurückgeworfen</strong> und gehen zurück ins Weltall.</li>
         <li>Der Rest wird von der <strong>Erdoberfläche</strong> absorbiert und in <strong>thermische Energie</strong> umgewandelt.</li>
@@ -248,6 +282,16 @@
     'Wald': 'Dunkler Wald absorbiert fast alles Licht – wie die schwarze Dose. Die absorbierte Strahlungsenergie wird zu thermischer Energie.',
     'offenes Meer': 'Das dunkle Meer absorbiert fast das ganze Sonnenlicht. Wo Eis schmilzt und Meer zum Vorschein kommt, wird viel mehr Energie absorbiert.',
     'Erde im Mittel': 'Im Mittel wirft die Erde etwa 30 % des Sonnenlichts zurück: Wolken, Eis und Schnee hell, Meer und Wald dunkel.'};
+  var EIN = false; try { EIN = localStorage.getItem('treibhaus-niveau') === 'ein'; } catch (e) {}
+  var OB_EIN = [0, 2, 3], ST_EIN = [0, 1, 3];
+  var HINT_EIN_R = {'Neuschnee': 'Schnee ist hell. Er wirft fast das ganze Licht zurück ins Weltall. Darum bleibt es eiskalt.',
+    'Wüste': 'Sand ist hell. Er wirft einen Teil des Lichts zurück. Den Rest nimmt er auf. Das Licht wird zu thermischer Energie.',
+    'Wald': 'Wald ist dunkel. Er nimmt fast das ganze Licht auf. Das Licht wird zu thermischer Energie. Darum wird es heiß.'};
+  var HINT_EIN = {0: 'Ohne Treibhausgase geht die ganze Wärmestrahlung ins Weltall. Dann ist es auf der Erde eiskalt.',
+    1: 'Treibhausgase schicken einen Teil der Wärmestrahlung zurück zur Erde. Darum ist es auf der Erde angenehm.',
+    3: 'Mehr Treibhausgase schicken mehr Wärmestrahlung zurück. Die Erde wird wärmer.'};
+  function wortT(t) { return t < 0 ? 'eiskalt' : t < 12 ? 'kühl' : t < 17 ? 'angenehm' : t < 25 ? 'warm' : 'heiß'; }
+  function wortA(x) { return x >= 0.6 ? 'viel' : x >= 0.25 ? 'mittel' : 'wenig'; }
   var modus = 'treibhaus', ob = 5, st2 = 1, eisF = 0.2, rkAn = true, K = 0.02;
   function albEis() { return 0.25 + 0.25 * eisF; }
   function fZiel(t) { return rkAn ? Math.max(0, Math.min(0.4, 0.2 - K * (t - 14.9))) : 0.2; }
@@ -286,7 +330,16 @@
     document.getElementById('n-r').textContent = r ? Math.round((1 - alb) * 100) + ' %' : e2 ? Math.round(eisF / 0.2 * 100) + ' %' : Math.round(eps / 2 * 100) + ' %';
     document.getElementById('n-r-l').textContent = r ? 'Sonnenlicht absorbiert' : e2 ? 'Eisfläche (heute = 100 %)' : 'Wärmestrahlung zur Erde zurück';
     document.getElementById('n-t-l').textContent = r ? 'mittlere Temperatur, wenn die ganze Erde so wäre' : 'mittlere Temperatur an der Oberfläche';
-    document.getElementById('hint').textContent = r ? HINT_R[OB[ob].n] : e2 ? hintEis() : HINT[st];
+    document.getElementById('n-a-l').textContent = 'Sonnenlicht zurückgeworfen';
+    if (EIN) {
+      document.getElementById('n-a').textContent = wortA(alb);
+      document.getElementById('n-a-l').textContent = 'Licht zurück ins Weltall';
+      document.getElementById('b-a').style.width = Math.round(alb * 100) + '%';
+      if (r) { document.getElementById('n-r').textContent = wortA(1 - alb); document.getElementById('n-r-l').textContent = 'Licht wird zu thermischer Energie'; document.getElementById('b-r').style.width = Math.round((1 - alb) * 100) + '%'; }
+      else { document.getElementById('n-r').textContent = eps === 0 ? 'nichts' : eps < 0.82 ? 'ein Teil' : 'mehr'; document.getElementById('n-r-l').textContent = 'Wärmestrahlung zurück zur Erde'; document.getElementById('b-r').style.width = Math.round(eps / 0.84 * 60) + '%'; }
+      document.getElementById('n-t-l').textContent = r ? 'Temperatur, wenn die ganze Erde so wäre' : 'Temperatur auf der Erde';
+    }
+    document.getElementById('hint').textContent = EIN && !e2 ? (r ? HINT_EIN_R[OB[ob].n] : HINT_EIN[st]) : r ? HINT_R[OB[ob].n] : e2 ? hintEis() : HINT[st];
     zeigeMol(); statisch();
     if (!document.getElementById('v-fluss').hidden) fluss();
   }
@@ -304,10 +357,11 @@
   OB.forEach(function (o, i) { var b = document.createElement('button'); b.type = 'button'; b.textContent = o.n; b.addEventListener('click', function () { ob = i; update(); if (ruhig) { T = gleich(eps); thermo(); } }); obBox.appendChild(b); });
   function thermo() {
     document.getElementById('th-txt').textContent = txt(T); document.getElementById('n-t').textContent = txt(T);
+    if (EIN) document.getElementById('n-t').textContent = txt(T) + ' | ' + wortT(T);
     var h = Math.max(4, Math.min(80, (T + 80) / 120 * 80)); var f = document.getElementById('th-fill');
     f.setAttribute('y', 86 - h); f.setAttribute('height', h);
   }
-  document.getElementById('gas').addEventListener('input', function (e) { st = +e.target.value; update(); if (ruhig) { T = gleich(eps); thermo(); } });
+  document.getElementById('gas').addEventListener('input', function (e) { st = EIN ? ST_EIN[+e.target.value] : +e.target.value; update(); if (ruhig) { T = gleich(eps); thermo(); } });
   // ---------- Pakete ----------
   var P = [];
   function sonne() {
@@ -366,10 +420,10 @@
   }
   // ---------- Mappe ----------
   var TEILE = [
-    ['Sonne', 'ellipse', {cx: 80, cy: 60, rx: 52, ry: 52}, 'Sie strahlt Strahlungsenergie ab. Ein kleiner Teil davon erreicht die Erde als Sonnenlicht.'],
-    ['Treibhausgase', 'rect', {x: 70, y: 130, width: 775, height: 125, rx: 14}, 'Wasserdampf, CO₂ und Methan in der Luft. Sie lassen Sonnenlicht durch, nehmen Wärmestrahlung auf und strahlen sie in alle Richtungen wieder ab.'],
-    ['Erdoberfläche', 'rect', {x: 6, y: 344, width: 928, height: 90, rx: 10}, 'Sie absorbiert einen Teil des Sonnenlichts und wird warm. Die warme Oberfläche gibt Wärmestrahlung ab. Helle Flächen werfen viel Licht zurück.'],
-    ['Weltall', 'rect', {x: 230, y: 8, width: 700, height: 104, rx: 12}, 'Dorthin gehen das zurückgeworfene Sonnenlicht und die Wärmestrahlung, die nicht zur Erde zurückkommt.']
+    ['Sonne', 'ellipse', {cx: 80, cy: 60, rx: 52, ry: 52}, 'Sie strahlt Strahlungsenergie ab. Ein kleiner Teil davon erreicht die Erde als Sonnenlicht.', 'Die Sonne schickt Licht zur Erde.'],
+    ['Treibhausgase', 'rect', {x: 70, y: 130, width: 775, height: 125, rx: 14}, 'Wasserdampf, CO₂ und Methan in der Luft. Sie lassen Sonnenlicht durch, nehmen Wärmestrahlung auf und strahlen sie in alle Richtungen wieder ab.', 'Gase in der Luft. Sie lassen das Sonnenlicht durch. Einen Teil der Wärmestrahlung schicken sie zurück zur Erde.'],
+    ['Erdoberfläche', 'rect', {x: 6, y: 344, width: 928, height: 90, rx: 10}, 'Sie absorbiert einen Teil des Sonnenlichts und wird warm. Die warme Oberfläche gibt Wärmestrahlung ab. Helle Flächen werfen viel Licht zurück.', 'Sie nimmt Licht auf und wird warm. Dann gibt sie Wärmestrahlung ab.'],
+    ['Weltall', 'rect', {x: 230, y: 8, width: 700, height: 104, rx: 12}, 'Dorthin gehen das zurückgeworfene Sonnenlicht und die Wärmestrahlung, die nicht zur Erde zurückkommt.', 'Dorthin gehen das zurückgeworfene Licht und ein Teil der Wärmestrahlung.']
   ];
   var hl = document.getElementById('hl'), tBox = document.getElementById('teile'), aktiv = -1;
   TEILE.forEach(function (t, i) {
@@ -380,7 +434,7 @@
       var pi = document.getElementById('partinfo');
       if (aktiv < 0) { pi.textContent = ''; return; }
       var a = Object.assign({'class': 'hl'}, t[2]); el(t[1], a, hl);
-      pi.innerHTML = '<b>' + t[0] + ':</b> ' + t[3];
+      pi.innerHTML = '<b>' + t[0] + ':</b> ' + (EIN ? t[4] : t[3]);
     });
     tBox.appendChild(b);
   });
@@ -395,44 +449,103 @@
     var f = document.getElementById('fluss'); f.innerHTML = ''; f.setAttribute('viewBox', '0 0 760 400');
     var z = Math.round(alb * 100), a = 100 - z, W = Math.round(a / (1 - eps / 2)), R = W - a, k = 0.8;
     var O = '#F59A3A', Rt = '#D64541';
+    function pz(v) { return EIN ? '' : '\n' + v + ' %'; }
     function rect(x, y, w, h, c) { if (w > 0 && h > 0) el('rect', {x: x, y: y, width: w, height: h, fill: c, 'shape-rendering': 'crispEdges'}, f); }
     function kopf(pts, c) { el('polygon', {points: pts.map(function (p) { return p.join(','); }).join(' '), fill: c}, f); }
     function tx(x, y, t, anchor) { var e = el('text', {x: x, y: y, 'text-anchor': anchor || 'middle'}, f); t.split('\n').forEach(function (l, i) { var ts = el('tspan', {x: x, dy: i ? 16 : 0}, e); ts.textContent = l; }); }
     var y0 = 150, hz = z * k, ha = a * k, hW = W * k, hR = R * k, ha2 = a * k;
     // Sonnenlicht
-    rect(20, y0, 120, 100 * k, O); tx(70, y0 - 12, 'Sonnenlicht\n100 %'); f.lastChild.setAttribute('y', y0 - 30);
+    rect(20, y0, 120, 100 * k, O); tx(70, y0 - 12, 'Sonnenlicht' + pz(100)); f.lastChild.setAttribute('y', y0 - 30);
     // zurückgeworfen: oberer Teil biegt nach oben ab
     rect(140, y0, hz, hz, O); rect(140, 70, hz, y0 - 70, O); kopf([[132, 70], [148 + hz, 70], [140 + hz / 2, 44]], O);
-    tx(150 + hz, 82, 'zurückgeworfen\n' + z + ' %', 'start');
+    tx(150 + hz, 82, 'zurückgeworfen' + pz(z), 'start');
     // absorbiert: unterer Teil weiter zur Erdoberfläche
     rect(140, y0 + hz, 46, ha, O); kopf([[186, y0 + hz - 8], [186, y0 + hz + ha + 8], [208, y0 + hz + ha / 2]], O);
     el('rect', {x: 208, y: 120, width: 140, height: 160, rx: 6, 'class': 'box'}, f); tx(278, 206, 'Erdoberfläche');
     // Wärmestrahlung der Oberfläche
     rect(348, y0, 100, hW, Rt); kopf([[448, y0 - 8], [448, y0 + hW + 8], [470, y0 + hW / 2]], Rt);
-    tx(409, y0 - 28, 'Wärmestrahlung\n' + W + ' %');
+    tx(409, y0 - 28, 'Wärmestrahlung' + pz(W));
     el('rect', {x: 470, y: 120, width: 140, height: 160, rx: 6, 'class': 'box'}, f); tx(540, 194, 'Luft mit\nTreibhaus-\ngasen');
     // ins Weltall
     rect(610, y0, 40, ha2, Rt); rect(650, 70, ha2, y0 - 70 + ha2, Rt); kopf([[642, 70], [658 + ha2, 70], [650 + ha2 / 2, 44]], Rt);
-    tx(640, 60, 'ins Weltall\n' + a + ' %', 'end'); f.lastChild.setAttribute('y', 50);
+    tx(640, 60, 'ins Weltall' + pz(a), 'end'); f.lastChild.setAttribute('y', 50);
     // zurück zur Erde
     if (R > 0) {
       rect(520, 280, hR, 40, Rt); rect(260, 320, 260 + hR, hR, Rt); rect(260, 290, hR, 30, Rt);
       kopf([[252, 290], [268 + hR, 290], [260 + hR / 2, 282]], Rt);
-      tx(400, 320 + hR + 20, 'zurück zur Erde ' + R + ' %');
+      tx(400, 320 + hR + 20, 'zurück zur Erde' + (EIN ? '' : ' ' + R + ' %'));
     } else tx(400, 340, 'nichts kommt zurück');
     var n = document.getElementById('fluss-n');
+    if (n && EIN) { n.textContent = R > 0 ? 'Sonnenlicht kommt an. Ein Teil wird zurückgeworfen. Der Rest wärmt die Erde. Die Erde gibt Wärmestrahlung ab. Ein Teil davon kommt zurück.' : 'Sonnenlicht kommt an. Ein Teil wird zurückgeworfen. Der Rest wärmt die Erde. Die Erde gibt Wärmestrahlung ab. Ohne Treibhausgase geht sie ganz ins Weltall.'; return; }
     if (n) n.textContent = R > 0 ? 'Die Erdoberfläche strahlt ' + W + ' % ab – mehr, als sie von der Sonne bekommt (' + a + ' %), weil ' + R + ' % als Wärmestrahlung zurückkommen. Ins Weltall gehen insgesamt wieder ' + (z + a) + ' %: Es kommt so viel heraus, wie hineingeht.' : 'Ohne Treibhausgase geht die ganze Wärmestrahlung ins Weltall.';
   }
   update(); thermo(); statisch();
   if (!ruhig) requestAnimationFrame(schritt);
+  // ---------- Beobachtungsaufgaben (Einstieg) ----------
+  var AUFG = [
+    {m: 'rueck', q: 'Probiere alle drei Flächen aus. Wo wird es am wärmsten?', a: ['Neuschnee', 'Wüste', 'Wald'], k: 2,
+     r: 'Der dunkle Wald nimmt am meisten Licht auf. Es wird zu thermischer Energie.', f: 'Noch nicht. Schau bei jeder Fläche auf das Thermometer.'},
+    {m: 'rueck', q: 'Welche Fläche wirft am meisten Licht zurück?', a: ['Neuschnee', 'Wüste', 'Wald'], k: 0,
+     r: 'Helle Flächen werfen viel Licht zurück.', f: 'Schau auf den Balken „Licht zurück ins Weltall“.'},
+    {m: 'treibhaus', q: 'Was machen die Treibhausgase mit der Wärmestrahlung?', a: ['Sie schicken einen Teil zurück zur Erde.', 'Sie halten das Sonnenlicht auf.', 'Sie machen neue Energie.'], k: 0,
+     r: 'Genau. Das Sonnenlicht lassen sie durch.', f: 'Beobachte die roten Wellen: Wohin gehen sie, wenn sie auf ein Gas treffen?'},
+    {m: 'treibhaus', q: 'Stelle „mehr“ ein. Was passiert mit der Temperatur?', a: ['Sie steigt.', 'Sie sinkt.', 'Sie bleibt gleich.'], k: 0,
+     r: 'Mehr Wärmestrahlung kommt zurück. Die Erde wird wärmer.', f: 'Schieb den Regler nach rechts und schau aufs Thermometer.'}
+  ];
+  var KEY = 'treibhaus-ein-aufgaben', geloest = [];
+  try { geloest = JSON.parse(localStorage.getItem(KEY) || '[]'); if (!Array.isArray(geloest)) geloest = []; } catch (e) { geloest = []; }
+  function speichern() { try { localStorage.setItem(KEY, JSON.stringify(geloest)); } catch (e) {} }
+  function aufgaben() {
+    var box = document.getElementById('beob-l'); box.innerHTML = ''; var nr = 0;
+    AUFG.forEach(function (t, i) {
+      if (t.m !== modus) return; nr++;
+      var d = document.createElement('div'); d.className = 'aufg';
+      var q = document.createElement('p'); q.className = 'q'; q.textContent = nr + '. ' + t.q;
+      if (geloest.indexOf(i) >= 0) { var ok = document.createElement('span'); ok.className = 'ok'; ok.textContent = ' ✓'; ok.setAttribute('aria-label', 'gelöst'); q.appendChild(ok); }
+      var an = document.createElement('div'); an.className = 'ans';
+      var fb = document.createElement('p'); fb.className = 'fb'; fb.setAttribute('aria-live', 'polite');
+      t.a.forEach(function (txt, j) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = txt;
+        b.addEventListener('click', function () {
+          an.querySelectorAll('button').forEach(function (x) { x.classList.remove('r', 'f'); });
+          if (j === t.k) {
+            b.classList.add('r'); fb.className = 'fb r'; fb.textContent = 'Richtig! ' + t.r;
+            if (geloest.indexOf(i) < 0) { geloest.push(i); speichern(); if (!q.querySelector('.ok')) { var ok2 = document.createElement('span'); ok2.className = 'ok'; ok2.textContent = ' ✓'; ok2.setAttribute('aria-label', 'gelöst'); q.appendChild(ok2); } }
+          } else { b.classList.add('f'); fb.className = 'fb'; fb.textContent = t.f; }
+        });
+        an.appendChild(b);
+      });
+      d.appendChild(q); d.appendChild(an); d.appendChild(fb); box.appendChild(d);
+    });
+  }
+  document.getElementById('beob-reset').addEventListener('click', function () { geloest = []; speichern(); aufgaben(); });
+  // ---------- Niveau ----------
+  function niveau() {
+    document.body.classList.toggle('ein', EIN);
+    document.querySelectorAll('#niveau button').forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.v === 'ein') === EIN)); });
+    document.querySelectorAll('#ob button').forEach(function (b, i) { b.style.display = EIN && OB_EIN.indexOf(i) < 0 ? 'none' : ''; });
+    if (EIN && OB_EIN.indexOf(ob) < 0) ob = 0;
+    var g = document.getElementById('gas');
+    if (EIN) { var k = ST_EIN.indexOf(st); if (k < 0) { k = 1; st = 1; } g.max = 2; g.value = k; document.getElementById('gas-st').innerHTML = '<span>ohne</span><span>natürlich</span><span>mehr</span>'; }
+    else { g.max = 3; g.value = st; document.getElementById('gas-st').innerHTML = '<span>ohne</span><span>natürlich</span><span>heute</span><span>mehr</span>'; }
+    var vg = document.getElementById('vb-grenzen'); vg.hidden = EIN; document.querySelector('.views').style.setProperty('--n', EIN ? 3 : 4);
+    if (EIN && vg.getAttribute('aria-pressed') === 'true') { vg.setAttribute('aria-pressed', 'false'); document.getElementById('v-grenzen').hidden = true; }
+    var pi = document.getElementById('partinfo'); if (aktiv >= 0) pi.innerHTML = '<b>' + TEILE[aktiv][0] + ':</b> ' + (EIN ? TEILE[aktiv][4] : TEILE[aktiv][3]);
+    if (EIN && modus === 'eis') { location.hash = '#treibhaus'; return; }
+    update(); thermo(); if (ruhig) { T = gleich(eps); thermo(); }
+  }
+  document.querySelectorAll('#niveau button').forEach(function (b) {
+    b.addEventListener('click', function () { EIN = b.dataset.v === 'ein'; try { localStorage.setItem('treibhaus-niveau', EIN ? 'ein' : 'basis'); } catch (e) {} niveau(); });
+  });
   // ---------- Reiter ----------
   function reiter() {
-    var h = (location.hash || '#treibhaus').slice(1); if (['rueck', 'treibhaus', 'eis'].indexOf(h) < 0) h = 'treibhaus';
+    var h = (location.hash || '#treibhaus').slice(1); if (EIN && h === 'eis') { location.replace('#treibhaus'); return; }
+    if (['rueck', 'treibhaus', 'eis'].indexOf(h) < 0) h = 'treibhaus';
     document.querySelectorAll('.tabs a').forEach(function (a) { if (a.dataset.t === h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     document.getElementById('p-andere').hidden = true;
-    if (modus !== h) { modus = h; if (h === 'eis') eisF = 0.2; update(); if (ruhig) { if (h === 'eis') ruhigEis(); else { T = gleich(eps); thermo(); } } }
+    if (modus !== h) { modus = h; aufgaben(); if (h === 'eis') eisF = 0.2; update(); if (ruhig) { if (h === 'eis') ruhigEis(); else { T = gleich(eps); thermo(); } } }
   }
-  addEventListener('hashchange', reiter); reiter();
+  addEventListener('hashchange', reiter); reiter(); niveau(); aufgaben();
 })();
 </script>
 <!-- STANDARDS.md Abschnitt 4: Seitenfuß -->
