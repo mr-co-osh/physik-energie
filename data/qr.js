@@ -36,6 +36,11 @@ window.QR = {
     "ziel": "Check your understanding 12A – Hilfen und Lösungen",
     "url": "cyu/12a.html"
   },
+  "h6tq": {
+    "blatt": "PHY-ENE-14A_CYU",
+    "ziel": "Check your understanding 14A – Hilfen und Lösungen",
+    "url": "cyu/14a.html"
+  },
   "nm4k": {
     "blatt": "PHY-ENE-09E_ESCAPEROOM",
     "ziel": "Escaperoom „Nachts im Energiemuseum“ (freiwillig, nicht auf der Lernseite verlinkt)",
