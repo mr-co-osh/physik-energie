@@ -116,6 +116,17 @@ canvas { width: 100%; height: auto; display: block; border-radius: 12px; backgro
 .slot.voll { border-style: solid; border-color: #0e3b5c; font-weight: 700; }
 .slot.wandler { border-radius: 4px; min-width: 110px; }
 .pfeil { font-size: 26px; color: #6b5a2a; text-align: center; }
+.efdbild { position: relative; min-width: 480px; margin: 8px 0 4px; }
+.efdbild svg { display: block; width: 100%; height: auto; }
+.efdbild .slot { position: absolute; min-height: 0; font-size: 13px; line-height: 1.2; padding: 4px 6px; }
+.efdbild .slot.ein { left: 1%; top: 1%; width: 27%; height: 20%; }
+.efdbild .slot.wandler { left: 32.6%; top: 22.5%; width: 18.4%; height: 38.5%; min-width: 0; border-radius: 4px; }
+.efdbild .slot.aus1 { left: 53.5%; top: 1%; width: 32%; height: 20%; }
+.efdbild .slot.aus2 { left: 63%; top: 56%; width: 36.5%; height: 36%; }
+.efdbild .p { fill: #fff; stroke: #1f1f1f; stroke-width: 2; stroke-linejoin: round; transition: fill .6s ease; }
+.efdbild .kasten { fill: #fff; stroke: #1f1f1f; stroke-width: 2.5; }
+.efdbild.geloest .p.ee { fill: #F2C230; } .efdbild.geloest .p.te { fill: #E0605B; } .efdbild.geloest .p.tl { fill: #ec9a96; }
+.efdwrap { overflow-x: auto; }
 .kacheln { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .kacheln button { border-radius: 8px; border: 1.5px solid #8a7a50; background: #e6dcc0; padding: 8px 10px; font-size: 14px; min-height: 40px; }
 .kacheln button[aria-pressed="true"] { background: #ffcf5a; border-color: #e0a800; }
@@ -651,7 +662,12 @@ canvas { width: 100%; height: auto; display: block; border-radius: 12px; backgro
       function txt(id) { return K.filter(function (k) { return k[0] === id; })[0][1]; }
       function male() {
         var sl = function (n, cls) { return '<div class="slot ' + (cls || '') + (EFD[n] ? ' voll' : '') + '" data-s="' + n + '" role="button" tabindex="0">' + (EFD[n] ? txt(EFD[n]) : '?') + '</div>'; };
-        taf.querySelector('#efd').innerHTML = '<div class="efdlegen">' + sl('ein') + '<span class="pfeil">→</span>' + sl('wandler', 'wandler') + '</div><div class="efdlegen"><span></span><span class="pfeil">↘</span><div style="display:grid;gap:8px">' + sl('aus1') + sl('aus2') + '</div></div>';
+        var svg = '<svg viewBox="0 0 560 240" aria-hidden="true">' +
+          '<path class="p ee" d="M8 70 H150 V58 L178 100 L150 142 V130 H8 Z"/>' +
+          '<path class="p te" d="M290 70 H452 V60 L480 95 L452 130 V120 H290 Z"/>' +
+          '<path class="p tl" d="M290 120 H318 Q330 120 330 132 V196 H340 L325 222 L310 196 H320 V136 Q320 130 314 130 H290 Z"/>' +
+          '<rect class="kasten" x="178" y="50" width="112" height="100" rx="6" style="display:none"/></svg>';
+        taf.querySelector('#efd').innerHTML = '<div class="efdwrap"><div class="efdbild">' + svg + sl('ein', 'ein') + sl('wandler', 'wandler') + sl('aus1', 'aus1') + sl('aus2', 'aus2') + '</div></div>';
         var used = Object.keys(EFD).map(function (k) { return EFD[k]; });
         taf.querySelector('#kach').innerHTML = K.map(function (k) { return '<button type="button" data-k="' + k[0] + '" aria-pressed="' + (gew === k[0]) + '"' + (used.indexOf(k[0]) >= 0 ? ' disabled' : '') + '>' + k[1] + '</button>'; }).join('');
       }
@@ -663,7 +679,7 @@ canvas { width: 100%; height: auto; display: block; border-radius: 12px; backgro
       taf.querySelector('#lo').onclick = function () { EFD = {ein: null, wandler: null, aus1: null, aus2: null}; gew = null; male(); };
       taf.querySelector('#pr').onclick = function () {
         var ok = EFD.ein === 'ee' && EFD.wandler === 'wk' && ((EFD.aus1 === 'tw' && EFD.aus2 === 'tl') || (EFD.aus1 === 'tl' && EFD.aus2 === 'tw'));
-        if (ok) { S.geloest.efd = true; hud(); tresor(); } else fehler('efd', 'Hinein geht die Energie aus der Steckdose. Der Kasten ist das Gerät. Heraus kommt zweimal thermische Energie: einmal genutzt, einmal nicht.', taf); };
+        if (ok) { S.geloest.efd = true; hud(); taf.querySelector('.efdbild').classList.add('geloest'); taf.querySelectorAll('#kach button, #lo, #pr').forEach(function (b) { b.disabled = true; }); taf.querySelector('.meldung').textContent = 'Richtig! Das Schloss klickt auf …'; setTimeout(tresor, 2200); } else fehler('efd', 'Hinein geht die Energie aus der Steckdose. Der Kasten ist das Gerät. Heraus kommt zweimal thermische Energie: einmal genutzt, einmal nicht.', taf); };
       return;
     }
     var fehlt = S.buchst.indexOf('') >= 0;
