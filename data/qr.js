@@ -36,6 +36,11 @@ window.QR = {
     "ziel": "Check your understanding 12A – Hilfen und Lösungen",
     "url": "cyu/12a.html"
   },
+  "k7v8": {
+    "blatt": "PHY-ENE-03A_FLUMMI",
+    "ziel": "Nachhol-Labor: Der springende Flummi",
+    "url": "nachholen.html"
+  },
   "h6tq": {
     "blatt": "PHY-ENE-14A_CYU",
     "ziel": "Check your understanding 14A – Hilfen und Lösungen",

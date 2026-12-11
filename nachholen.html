@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nachhol-Labor · Energie</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .nl-wrap { max-width: 1100px; margin: 0 auto; padding: 18px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 16px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .panel h2 { font-size: 22px; color: var(--ink); }
+  .panel h3 { font-size: 18px; color: var(--ink); }
+  .note { font-size: 14px; color: var(--muted); }
+  .schritt { display: flex; gap: 10px; align-items: baseline; }
+  .schritt b.n { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--blue); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .row input[type=number], .row input[type=text] { font: 700 18px var(--f-text); width: 120px; min-height: 44px; padding: 6px 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+  .nb { font: 700 16px var(--f-text); min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 2px solid var(--blue); background: var(--surface); color: var(--blue); cursor: pointer; }
+  .nb.voll { background: var(--blue); color: #fff; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nb.voll { color: #0B1824; } }
+  :root[data-theme="dark"] .nb.voll { color: #0B1824; }
+  .nb[aria-pressed="true"] { background: var(--blue); color: #fff; }
+  .fehler { color: var(--bad); font-weight: 700; min-height: 20px; }
+  .lab { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+  .lab .lupe { position: sticky; top: 8px; }
+  @media (max-width: 520px) { .lab .lupe h3 { font-size: 15px; } .lab .lupe .note { font-size: 12px; } .lab .row .nb { padding: 8px 10px; font-size: 15px; } }
+  .film { position: relative; background: #1d1d1d; border-radius: 12px; padding: 8px; }
+  .film svg { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .film .rec { position: absolute; top: 14px; left: 16px; color: #fff; font: 700 13px var(--f-text); background: rgba(0,0,0,.45); padding: 2px 8px; border-radius: 6px; }
+  .lupe svg { width: 100%; max-width: 360px; height: auto; display: block; border-radius: 12px; border: 2px solid var(--line); }
+  .zeit { width: 100%; height: 36px; accent-color: var(--blue); }
+  .versuche { display: flex; gap: 8px; flex-wrap: wrap; }
+  .stern { border-left: 5px solid var(--green); border-radius: 0 16px 16px 0; }
+  .stern h3 { color: var(--green-d); }
+  .wahl { display: flex; gap: 6px; flex-wrap: wrap; }
+  .wahl .nb { border-color: var(--green); color: var(--green-d); }
+  .wahl .nb[aria-pressed="true"] { background: var(--green); color: #fff; }
+  .zu { text-align: center; padding: 28px 18px; }
+  .zu .schloss { font-size: 40px; color: var(--blue); }
+  .blatt { background: var(--sky); border-radius: 10px; padding: 10px 12px; color: var(--ink); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header class="band band-mini"><div class="wrap"><a class="back" href="./">← Energie</a><h1>Nachhol-Labor</h1></div></header>
+<main class="nl-wrap">
+
+  <section class="panel zu" id="gesperrt">
+    <div class="schloss" aria-hidden="true">🔒</div>
+    <h2>Scanne den QR-Code von deinem Versuchsblatt</h2>
+    <p>Hier kannst du ein Experiment digital nachholen, wenn du gefehlt hast oder es wiederholen möchtest. Jede Station öffnest du mit dem QR-Code auf dem passenden Versuchsblatt.</p>
+    <details style="margin-top:10px"><summary class="note">Für die Lehrkraft</summary>
+      <div class="row" style="justify-content:center;margin-top:8px"><input type="text" id="master" aria-label="Lehrkraft-Schlüssel" placeholder="Schlüssel" autocomplete="off" style="width:200px"><button class="nb" id="masterOk">Alle Stationen öffnen</button></div>
+      <p class="fehler" id="masterErr" aria-live="polite"></p>
+    </details>
+  </section>
+
+  <section id="st-liste" class="panel" hidden>
+    <h2>Stationen</h2>
+    <div class="row" id="liste"></div>
+  </section>
+
+  <!-- Station 03A Flummi -->
+  <div id="st-flummi" hidden>
+    <section class="panel">
+      <p class="note">Station zu Blatt 03A · Phase 1 · DS 3</p>
+      <h2>Der springende Flummi</h2>
+      <p class="blatt">Du arbeitest mit deinem Blatt <b>03A „Wohin verschwindet die Energie?“</b>. Trage alle Messwerte dort in die Tabelle ein. Diese Seite zeigt dir keine Ergebnisse an.</p>
+      <div class="schritt"><b class="n">1</b><div>
+        <p><b>Vermutung:</b> Der Flummi fällt aus 1 m Höhe. Wie hoch springt er nach dem ersten Aufprall? Schreibe deine Vermutung auf dein Blatt (Aufgabe ❶) und hier hinein.</p>
+        <div class="row" style="margin-top:8px"><input type="number" id="verm" inputmode="decimal" min="0" max="200" aria-label="Vermutung in cm"> <span>cm</span> <button class="nb voll" id="vermOk">Weiter</button></div>
+        <p class="fehler" id="vermErr" aria-live="polite"></p>
+      </div></div>
+    </section>
+
+    <section class="panel" id="f-versuch" hidden>
+      <div class="schritt"><b class="n">2</b><div>
+        <p><b>Messen:</b> Das iPad hat den Flummi in Zeitlupe gefilmt. Spiele das Video ab oder schiebe den Regler langsam. Halte an, wenn der Flummi nach einem Aufprall <b>am höchsten</b> ist, und lies mit der Lupe ab, wo die <b>Unterkante</b> des Flummis am Maßband ist. Das sind h<sub>1</sub>, h<sub>2</sub> und h<sub>3</sub>.</p>
+      </div></div>
+      <div class="versuche" role="group" aria-label="Versuch wählen">
+        <button class="nb" data-v="0" aria-pressed="true">Versuch 1</button>
+        <button class="nb" data-v="1" aria-pressed="false">Versuch 2</button>
+        <button class="nb" data-v="2" aria-pressed="false">Versuch 3</button>
+      </div>
+      <div class="lab">
+        <div>
+          <div class="film"><span class="rec" id="rec">Zeitlupe · Bild 0</span><svg id="szene" viewBox="0 0 300 560" role="img" aria-label="Video: Flummi vor einem Maßband"></svg></div>
+          <input type="range" class="zeit" id="zeit" min="0" max="100" step="1" value="0" aria-label="Bildleiste">
+          <div class="row">
+            <button class="nb voll" id="play">▶ Abspielen</button>
+            <button class="nb" id="zurueck" aria-label="ein Bild zurück">◀ Bild</button>
+            <button class="nb" id="vor" aria-label="ein Bild vor">Bild ▶</button>
+          </div>
+        </div>
+        <div class="lupe">
+          <h3>Lupe</h3>
+          <svg id="lupe" viewBox="0 0 300 300" role="img" aria-label="Vergrößerung von Maßband und Flummi"></svg>
+          <p class="note" style="margin-top:8px">Die Lupe zeigt das Maßband ganz nah: kleine Striche = 1 mm, lange Striche = 1 cm. Lies immer dieselbe Kante ab – die Unterkante.</p>
+        </div>
+      </div>
+      <p class="note">Wiederhole die Messung mit Versuch 2 und Versuch 3 und bilde auf dem Blatt die Mittelwerte. Jeder Versuch ist ein bisschen anders – wie im echten Experiment.</p>
+    </section>
+
+    <section class="panel stern" id="f-stern" hidden>
+      <h3>★ Weiterdenken: anderer Boden, anderer Ball</h3>
+      <p>Zu Aufgabe ❹: Probiere aus, wo die Energie entwertet wird. Wähle eine andere Unterlage oder einen anderen Ball und miss wieder h<sub>1</sub>.</p>
+      <div><p class="note">Unterlage</p><div class="wahl" id="wUnter"><button class="nb" data-w="fliesen" aria-pressed="true">Fliesen</button><button class="nb" data-w="holz" aria-pressed="false">Holzboden</button><button class="nb" data-w="teppich" aria-pressed="false">Teppich</button></div></div>
+      <div><p class="note">Ball</p><div class="wahl" id="wBall"><button class="nb" data-w="flummi" aria-pressed="true">Flummi</button><button class="nb" data-w="tennis" aria-pressed="false">Tennisball</button></div></div>
+    </section>
+  </div>
+</main>
+<script src="data/codes.js"></script>
+<script>
+(function () {
+  'use strict';
+  function hash(str, seed) {
+    var h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+    for (var i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  }
+  var STATIONEN = { flummi: { h: '1xby6yvj5t6', name: 'Der springende Flummi (03A)' } };
+  function ses(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  var $ = function (id) { return document.getElementById(id); };
+
+  function oeffne(id) {
+    $('gesperrt').hidden = true;
+    Object.keys(STATIONEN).forEach(function (s) { $('st-' + s).hidden = s !== id; });
+    if (id === 'flummi') Flummi.start();
+    window.scrollTo(0, 0);
+  }
+  function zeigeListe() {
+    $('st-liste').hidden = false; $('gesperrt').hidden = true;
+    var l = $('liste'); l.innerHTML = '';
+    Object.keys(STATIONEN).forEach(function (s) {
+      var b = document.createElement('button'); b.className = 'nb'; b.textContent = STATIONEN[s].name;
+      b.onclick = function () { oeffne(s); }; l.appendChild(b);
+    });
+  }
+  /* ---------------- Station Flummi ---------------- */
+  var Flummi = (function () {
+    var G = 981, FPS = 240;              // cm/s², Bilder pro Sekunde (Zeitlupe)
+    var Y0 = 520, PPC = 4.4, X = 205;    // Boden in px, px pro cm, Lage des Balls
+    var UNTER = { fliesen: 1, holz: 0.94, teppich: 0.55 }, BALL = { flummi: { r: 1.5, farbe: '#D8402F', rand: '#7A1E14' }, tennis: { r: 3.3, farbe: '#C9DB3A', rand: '#6E7A12' } };
+    var basis = { flummi: 0.76 + Math.random() * 0.06, tennis: 0.52 + Math.random() * 0.05 };
+    var wahl = { unter: 'fliesen', ball: 'flummi' }, versuch = 0, daten = {}, frame = 0, nFrames = 1, timer = null, gestartet = false;
+    function zufall(a) { return 1 + (Math.random() - 0.5) * a; }
+    function erzeuge() {
+      var k = wahl.unter + '|' + wahl.ball;
+      if (daten[k]) return daten[k];
+      var arr = [];
+      for (var v = 0; v < 3; v++) {
+        var h0 = 100 + (Math.random() - 0.5) * 0.6, hs = [h0], h = h0, q = basis[wahl.ball] * UNTER[wahl.unter] * zufall(0.02);
+        for (var i = 0; i < 3; i++) { h = h * q * zufall(0.03); hs.push(h); }
+        var seg = [], t = 0, tf = Math.sqrt(2 * h0 / G); seg.push({ a: 0, b: tf, typ: 'fall', h: h0 }); t = tf;
+        for (var j = 1; j <= 3; j++) { var tu = Math.sqrt(2 * hs[j] / G); seg.push({ a: t, b: t + 2 * tu, typ: 'sprung', h: hs[j], tu: tu }); t += 2 * tu; }
+        arr.push({ seg: seg, T: t + 0.15, versatz: Math.random() / FPS });
+      }
+      daten[k] = arr; return arr;
+    }
+    function hoehe(d, t) {
+      for (var i = 0; i < d.seg.length; i++) {
+        var s = d.seg[i];
+        if (t <= s.b) { if (s.typ === 'fall') return s.h - 0.5 * G * t * t; var x = t - s.a - s.tu; return Math.max(0, s.h - 0.5 * G * x * x); }
+      }
+      return 0;
+    }
+    function band(svg, von, bis, y0, ppc, x, gross) {
+      var s = '<rect x="' + (x - 2) + '" y="' + (y0 - bis * ppc) + '" width="' + (gross ? 70 : 44) + '" height="' + ((bis - von) * ppc) + '" fill="#F4D35E" stroke="#8A6D00" stroke-width="1"/>';
+      for (var mm = Math.ceil(von * 10); mm <= bis * 10; mm++) {
+        var y = y0 - mm / 10 * ppc, cm = mm % 10 === 0, halb = mm % 5 === 0;
+        if (!gross && !cm && !halb) continue;
+        var len = gross ? (cm ? 34 : halb ? 22 : 13) : (mm % 100 === 0 ? 20 : cm && (mm / 10) % 5 === 0 ? 14 : cm ? 8 : 0);
+        if (!len) continue;
+        s += '<line x1="' + (x - 2) + '" x2="' + (x - 2 + len) + '" y1="' + y + '" y2="' + y + '" stroke="#2b2200" stroke-width="' + (gross ? (cm ? 2 : 1) : 1) + '"/>';
+        if (cm && (gross || (mm / 10) % 10 === 0)) s += '<text x="' + (x + (gross ? 38 : 21)) + '" y="' + (y + (gross ? 7 : 4)) + '" font-family="Carlito,Calibri,sans-serif" font-weight="700" font-size="' + (gross ? 20 : 11) + '" fill="#2b2200">' + (mm / 10) + '</text>';
+      }
+      return s;
+    }
+    function zeichne() {
+      var d = erzeuge()[versuch], t = frame / FPS + d.versatz, h = hoehe(d, t), b = BALL[wahl.ball];
+      var boden = wahl.unter === 'teppich' ? '#8C5A73' : wahl.unter === 'holz' ? '#B9874E' : '#C9CED3';
+      var s = '<rect width="300" height="560" fill="#E9E4DA"/><rect y="' + Y0 + '" width="300" height="40" fill="' + boden + '"/>';
+      if (wahl.unter === 'fliesen') for (var i = 0; i < 300; i += 50) s += '<line x1="' + i + '" x2="' + (i - 20) + '" y1="' + Y0 + '" y2="560" stroke="#9AA1A8"/>';
+      s += band(null, 0, 110, Y0, PPC, 140, false);
+      var r = b.r * PPC, cy = Y0 - h * PPC - r;
+      s += '<ellipse cx="' + X + '" cy="' + (Y0 + 3) + '" rx="' + (r * (0.6 + 0.4 * Math.max(0, 1 - h / 40))) + '" ry="2.5" fill="rgba(0,0,0,.18)"/>';
+      s += '<circle cx="' + X + '" cy="' + cy + '" r="' + r + '" fill="' + b.farbe + '" stroke="' + b.rand + '" stroke-width="1.5"/>';
+      $('szene').innerHTML = s;
+      // Lupe: 6 cm Ausschnitt um die Unterkante
+      var lz = 40, mitte = Math.max(3, h + 1), von = mitte - 3.4, bis = mitte + 3.4, ly0 = 150 + mitte * lz;
+      var l = '<rect width="300" height="300" fill="#E9E4DA"/>';
+      if (von < 0) l += '<rect y="' + (ly0) + '" width="300" height="' + (300 - ly0) + '" fill="' + boden + '"/>';
+      l += band(null, Math.max(0, von), bis, ly0, lz, 60, true);
+      var lr = b.r * lz, lcy = ly0 - h * lz - lr;
+      l += '<circle cx="190" cy="' + lcy + '" r="' + lr + '" fill="' + b.farbe + '" stroke="' + b.rand + '" stroke-width="3"/>';
+      $('lupe').innerHTML = l;
+      $('rec').textContent = 'Zeitlupe · Bild ' + frame;
+      $('zeit').value = frame;
+    }
+    function neuLaden() { var d = erzeuge()[versuch]; nFrames = Math.round(d.T * FPS); $('zeit').max = nFrames; frame = Math.min(frame, nFrames); zeichne(); }
+    function stop() { if (timer) { clearInterval(timer); timer = null; $('play').textContent = '▶ Abspielen'; } }
+    function play() {
+      if (timer) { stop(); return; }
+      if (frame >= nFrames) frame = 0;
+      $('play').textContent = '❚❚ Anhalten';
+      timer = setInterval(function () { frame += 2; if (frame >= nFrames) { frame = nFrames; stop(); } zeichne(); }, 1000 / 30);
+    }
+    function waehle(gruppe, key, wert) {
+      Array.prototype.forEach.call($(gruppe).querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', String(x.dataset.w === wert)); });
+      wahl[key] = wert; stop(); frame = 0; neuLaden();
+    }
+    function start() {
+      if (gestartet) return; gestartet = true;
+      $('vermOk').onclick = function () {
+        var v = $('verm').value.trim();
+        if (v === '' || isNaN(Number(v.replace(',', '.')))) { $('vermErr').textContent = 'Schreibe zuerst deine Vermutung in cm auf.'; return; }
+        $('vermErr').textContent = ''; $('f-versuch').hidden = false; $('f-stern').hidden = false; neuLaden();
+        $('f-versuch').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      $('verm').oninput = function () { $('vermErr').textContent = ''; };
+      $('zeit').oninput = function () { stop(); frame = +this.value; zeichne(); };
+      $('play').onclick = play;
+      $('zurueck').onclick = function () { stop(); frame = Math.max(0, frame - 1); zeichne(); };
+      $('vor').onclick = function () { stop(); frame = Math.min(nFrames, frame + 1); zeichne(); };
+      Array.prototype.forEach.call(document.querySelectorAll('.versuche button'), function (b) {
+        b.onclick = function () {
+          Array.prototype.forEach.call(document.querySelectorAll('.versuche button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+          versuch = +b.dataset.v; stop(); frame = 0; neuLaden();
+        };
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('#wUnter button'), function (b) { b.onclick = function () { waehle('wUnter', 'unter', b.dataset.w); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('#wBall button'), function (b) { b.onclick = function () { waehle('wBall', 'ball', b.dataset.w); }; });
+    }
+    return { start: start };
+  })();
+  function init() {
+  // Freischaltung über den QR-Code: #station-schlüssel
+  var m = /^#([a-z]+)-([a-z0-9]+)$/.exec(location.hash);
+  if (m && STATIONEN[m[1]] && hash('nachhol|' + m[1] + '|' + m[2], 7) === STATIONEN[m[1]].h) {
+    ses('nachhol-' + m[1], '1');
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  }
+  var offen = Object.keys(STATIONEN).filter(function (s) { return ses('nachhol-' + s) === '1'; });
+  var lk = ses('nachhol-lk') === '1';
+  if (lk) zeigeListe();
+  if (m && STATIONEN[m[1]] && offen.indexOf(m[1]) >= 0) oeffne(m[1]);
+  else if (offen.length === 1 && !lk) oeffne(offen[0]);
+  else if (offen.length > 1) { zeigeListe(); }
+  $('masterOk').onclick = function () {
+    var raw = $('master').value, L = window.LOCKS || {};
+    if (L.master && hash('master|' + String(raw).toLowerCase().replace(/[\s\-_.]+/g, ''), 7) === L.master) { ses('nachhol-lk', '1'); zeigeListe(); }
+    else $('masterErr').textContent = 'Der Schlüssel stimmt nicht.';
+  };
+
+  }
+  init();
+})();
+</script>
+<style>
+.stdfuss{display:block;clear:both;margin:32px 0 0;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));border-top:1px solid rgba(128,128,128,.35);font:12.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:inherit;text-align:left;position:relative;z-index:1}
+.stdfuss *{box-sizing:border-box}
+.stdfuss p{margin:0 0 8px;max-width:72ch}
+.stdfuss .stdfuss-row{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center}
+.stdfuss .stdfuss-row button{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:5px 0;min-height:30px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.stdfuss .stdfuss-row button::before{content:"";border:4.5px solid transparent;border-left:6px solid currentColor;border-right:0;transition:transform .15s}
+.stdfuss .stdfuss-row button[aria-expanded="true"]::before{transform:rotate(90deg)}
+.stdfuss .stdfuss-row button[aria-expanded="true"]{text-decoration:underline;text-underline-offset:3px}
+.stdfuss .stdfuss-panel{max-width:72ch;margin-top:4px}
+.stdfuss .stdfuss-panel[hidden]{display:none}
+.stdfuss ul{margin:4px 0 8px;padding-left:20px}
+.stdfuss li{margin:3px 0}
+.stdfuss a{color:inherit;text-decoration:underline}
+.stdfuss .stdfuss-hint{opacity:.75;font-size:12px}
+</style>
+<footer class="stdfuss" lang="de">
+<p>Eigenes Unterrichtsmaterial. Kein offizielles Material der Bremer Bildungsbehörde. Dein Fortschritt wird nur in diesem Browser gespeichert.</p>
+<div class="stdfuss-row">
+<button type="button" aria-expanded="false" aria-controls="stdfuss-p1">Datenschutz</button>
+<button type="button" aria-expanded="false" aria-controls="stdfuss-p2">Impressum</button>
+<button type="button" aria-expanded="false" aria-controls="stdfuss-p3">Schriftlizenzen</button>
+</div>
+<div class="stdfuss-panel" id="stdfuss-p1" hidden>
+<ul>
+<li><b>Keine Datensammlung:</b> Diese Seite erhebt keine personenbezogenen Daten. Keine Anmeldung, keine Cookies, kein Tracking, keine Formulare, die Daten verschicken.</li>
+<li><b>Speicherung nur im Browser:</b> Fortschritt und Eingaben werden höchstens im Speicher deines Browsers auf diesem Gerät abgelegt (localStorage) und nicht übertragen. Du kannst sie in den Einstellungen deines Browsers löschen.</li>
+<li><b>Hosting:</b> Die Seite liegt bei GitHub Pages (GitHub, Inc., USA). GitHub verarbeitet beim Aufruf technisch notwendige Daten wie deine IP-Adresse. <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a></li>
+<li><b>Nichts von fremden Servern:</b> Schriften, Skripte und Bilder werden von dieser Seite selbst geladen.</li>
+<li><b>Deine Rechte:</b> Nach der DSGVO hast du das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung sowie auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.</li>
+<li><b>Verantwortlich:</b> siehe Impressum.</li>
+<li><b>Datenschutzbeauftragter:</b> datenschutz nord GmbH, Konsul-Smidt-Straße 88, 28217 Bremen, office@datenschutz-nord.de</li>
+</ul> <a href="datenschutz.html">Ausführliche Fassung</a>
+</div>
+<div class="stdfuss-panel" id="stdfuss-p2" hidden>
+<p><b>Oberschule an der Hermannsburg</b><br>Hermannsburg 32f<br>28259 Bremen<br>E-Mail: 505@schule.bremen.de</p>
+<p>Vertreten durch den Schulleiter Achim Kaschub</p>
+</div>
+<div class="stdfuss-panel" id="stdfuss-p3" hidden>
+<p>Alle Schriften werden von dieser Seite selbst geladen, ohne Verbindung zu Google oder anderen Schriftdiensten. Sie stehen unter der SIL Open Font License 1.1 und wurden nicht verändert.</p>
+<ul><li><b>Carlito</b> – Copyright 2013 The Carlito Project Authors, with Reserved Font Name &quot;Carlito&quot;</li><li><b>Big Shoulders Display</b> – Copyright 2019 The Big Shoulders Project Authors</li><li><b>Big Shoulders Stencil Display</b> – Copyright 2019 The Big Shoulders Project Authors</li><li><b>IBM Plex Sans</b> – Copyright © 2017 IBM Corp. with Reserved Font Name &quot;Plex&quot;</li><li><b>IBM Plex Mono</b> – Copyright © 2017 IBM Corp. with Reserved Font Name &quot;Plex&quot;</li><li><b>Barlow Condensed</b> – Copyright 2017 The Barlow Project Authors</li><li><b>JetBrains Mono</b> – Copyright 2020 The JetBrains Mono Project Authors</li><li><b>Source Sans 3</b> – Copyright 2010-2024 Adobe, with Reserved Font Name &#x27;Source&#x27;. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries.</li></ul>
+<a href="assets/fonts/LIZENZEN.txt" target="_blank" rel="noopener">Vollständiger Lizenztext</a> (öffnet in neuem Tab)
+</div>
+<noscript><style>.stdfuss .stdfuss-panel[hidden]{display:block}.stdfuss .stdfuss-row{display:none}</style></noscript>
+<script>(function(){var b=document.querySelectorAll('.stdfuss-row button');b.forEach(function(x){x.addEventListener('click',function(){var on=x.getAttribute('aria-expanded')!=='true';b.forEach(function(y){y.setAttribute('aria-expanded','false');document.getElementById(y.getAttribute('aria-controls')).hidden=true;});if(on){x.setAttribute('aria-expanded','true');document.getElementById(x.getAttribute('aria-controls')).hidden=false;}});});})();</script>
+</footer>
+<script src="assets/vollbild.js"></script>
+</body>
+</html>
