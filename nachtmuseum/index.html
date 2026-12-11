@@ -246,11 +246,16 @@ canvas { width: 100%; height: auto; display: block; border-radius: 12px; backgro
   function lade() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
   function speichere() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function neuerStand() { return {fig: 0, modus: 'basis', akku: 100, inv: [], geloest: {}, buchst: ['', '', '', ''], fehl: {}, x: 220, y: 470, w: -Math.PI / 2}; }
-  var S = lade() || neuerStand();
+  var S = lade() || neuerStand(); if (!(S.fig >= 0 && S.fig < 4)) S.fig = 0;
   function H(s) { var x = 2166136261; s = 'NM|' + s; var b = new TextEncoder().encode(s); for (var i = 0; i < b.length; i++) { x ^= b[i]; x = Math.imul(x, 16777619) >>> 0; } return x.toString(36); }
   // ---------- Figuren ----------
-  var FIG = [{k: '#ff8a3d', s: '#6b2c08', m: '#1f6fb2', sch: '#7fb6e6', n: 'Orange'}, {k: '#2fb7a6', s: '#0f5a52', m: '#ffd84d', sch: '#fff1a8', n: 'Türkis'}, {k: '#a77bf0', s: '#4b2d85', m: '#e74c3c', sch: '#f5a49b', n: 'Lila'}];
-  function figSvg(f) { return '<svg width="44" height="44" viewBox="-20 -20 40 40" aria-hidden="true"><ellipse rx="11" ry="15" fill="' + f.k + '" stroke="' + f.s + '" stroke-width="1.5"/><path d="M4 -7 Q14 -6 14 0 Q14 6 4 7 Z" fill="' + f.sch + '" stroke="' + f.s + '" stroke-width="1.5"/><circle cx="-1" r="8.5" fill="' + f.m + '" stroke="' + f.s + '" stroke-width="1.5"/></svg>'; }
+  var FIG = [{n: 'Elif', k: '#e2a52c'}, {n: 'Fenja', k: '#21908e'}, {n: 'Noah', k: '#d63c2f'}, {n: 'Mats', k: '#8e6dcc'}];
+  FIG.forEach(function (f) { f.src = '../assets/figuren/Escape_Kopf_' + f.n + '.png'; f.img = new Image(); f.img.src = f.src; });
+  function kopf(g, f, r) { // runder Comic-Kopf mit Ring in der Leitfarbe, Mitte (0,0)
+    g.save(); g.fillStyle = f.k; g.beginPath(); g.arc(0, 0, r + 2.5, 0, 7); g.fill(); g.strokeStyle = '#07182b'; g.lineWidth = 1.2; g.stroke();
+    g.beginPath(); g.arc(0, 0, r, 0, 7); g.clip(); g.fillStyle = '#cfe3f7'; g.fillRect(-r, -r, 2 * r, 2 * r);
+    if (f.img.complete && f.img.naturalWidth) g.drawImage(f.img, -r, -r, 2 * r, 2 * r); g.restore(); }
+  function figSvg(f) { return '<img src="' + f.src + '" alt="" width="48" height="48" style="border-radius:50%;border:3px solid ' + f.k + ';background:#cfe3f7">'; }
   var fw = document.getElementById('figwahl');
   FIG.forEach(function (f, i) { var b = document.createElement('button'); b.type = 'button'; b.innerHTML = figSvg(f) + '<span>' + f.n + '</span>'; b.setAttribute('aria-pressed', String(i === S.fig)); b.onclick = function () { S.fig = i; fw.querySelectorAll('button').forEach(function (x, j) { x.setAttribute('aria-pressed', String(j === i)); }); }; fw.appendChild(b); });
   document.querySelectorAll('#moduswahl button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.m === S.modus)); b.onclick = function () { S.modus = b.dataset.m; document.querySelectorAll('#moduswahl button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }; });
@@ -327,12 +332,7 @@ canvas { width: 100%; height: auto; display: block; border-radius: 12px; backgro
     cx.restore();
   }
   function figur() {
-    var f = FIG[S.fig]; cx.save(); cx.translate(S.x, S.y); cx.rotate(S.w);
-    cx.lineWidth = 1.5; cx.strokeStyle = f.s;
-    cx.fillStyle = f.k; cx.beginPath(); cx.ellipse(0, 0, 11, 15, 0, 0, 7); cx.fill(); cx.stroke();
-    cx.fillStyle = f.sch; cx.beginPath(); cx.moveTo(4, -7); cx.quadraticCurveTo(14, -6, 14, 0); cx.quadraticCurveTo(14, 6, 4, 7); cx.closePath(); cx.fill(); cx.stroke();
-    cx.fillStyle = f.m; cx.beginPath(); cx.arc(-1, 0, 8.5, 0, 7); cx.fill(); cx.stroke();
-    cx.restore();
+    var f = FIG[S.fig]; cx.save(); cx.translate(S.x, S.y); kopf(cx, f, 14); cx.restore();
   }
   function licht() {
     dx.globalCompositeOperation = 'source-over'; dx.clearRect(0, 0, 1000, 600); dx.fillStyle = 'rgba(2,7,13,.86)'; dx.fillRect(0, 0, 1000, 600);
@@ -684,7 +684,7 @@ canvas { width: 100%; height: auto; display: block; border-radius: 12px; backgro
     g.fillStyle = '#1d2733'; g.font = '26px Carlito, sans-serif'; g.fillText('Notstrom-Akku am Ende: ' + S.akku + ' %   ·   Niveau: ' + (S.modus === 'basis' ? 'Basis' : 'Einstieg') + (S.geloest.geheim ? '   ·   ★ Geheimkammer gefunden' : ''), 600, 575);
     g.font = '600 54px Plan, monospace'; g.fillStyle = '#0e3b5c'; g.fillText('W A T T', 600, 670);
     g.font = '20px Carlito, sans-serif'; g.fillStyle = '#6b5a2a'; g.fillText('Physik 9/10 · Energie · Phase 2 · ' + new Date().toLocaleDateString('de-DE'), 600, 760);
-    g.save(); g.translate(1050, 700); g.scale(3, 3); g.rotate(-Math.PI / 2); g.lineWidth = 1.5; g.strokeStyle = f.s; g.fillStyle = f.k; g.beginPath(); g.ellipse(0, 0, 11, 15, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = f.sch; g.beginPath(); g.moveTo(4, -7); g.quadraticCurveTo(14, -6, 14, 0); g.quadraticCurveTo(14, 6, 4, 7); g.closePath(); g.fill(); g.stroke(); g.fillStyle = f.m; g.beginPath(); g.arc(-1, 0, 8.5, 0, 7); g.fill(); g.stroke(); g.restore();
+    g.save(); g.translate(1050, 700); kopf(g, f, 48); g.restore();
     var url = c.toDataURL('image/png');
     zeige('<p class="schild">Tresor · Ausgang</p><h2>Geschafft – ihr seid frei!</h2><p>Der Tresor öffnet sich, dahinter liegt der Notausgang. Tragt das Lösungswort auf eurem Blatt ein.</p><img class="urkunde" src="' + url + '" alt="Urkunde: Ehren-Kuratorinnen und Ehren-Kuratoren, ' + n + ' von 3 Sternen, Lösungswort WATT">' +
       '<div class="zeile"><a class="btn" href="' + url + '" download="Urkunde_Energiemuseum.png" style="text-decoration:none">Urkunde speichern</a>' + knopfZu() + '</div>');
