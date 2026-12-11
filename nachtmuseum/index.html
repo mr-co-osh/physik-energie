@@ -11,6 +11,19 @@
 @font-face { font-family: 'Stencil'; src: url('../assets/fonts/sim/big-shoulders-stencil-display-latin-800-normal.woff2') format('woff2'); font-weight: 800; font-display: swap; }
 @font-face { font-family: 'Plan'; src: url('../assets/fonts/sim/IBMPlexMono-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Plan'; src: url('../assets/fonts/sim/IBMPlexMono-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Comic Neue'; src: url('../assets/fonts/comic-neue-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+.comicstreifen { position: relative; width: min(1040px, calc(100vw - 32px)); left: 50%; transform: translateX(-50%); margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.comicstreifen .cp { position: relative; border: 3px solid #000; background: #000; line-height: 0; }
+.comicstreifen img { display: block; width: 100%; height: auto; filter: grayscale(1) sepia(.55) hue-rotate(178deg) saturate(1.5) brightness(.72); transition: filter .7s ease; }
+.comicstreifen .cp.an img { filter: none; }
+.comicstreifen svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.comicstreifen svg text { font-family: 'Comic Neue', 'Comic Sans MS', sans-serif; font-weight: 700; fill: #000; }
+.comicstreifen svg .klack { font-family: Stencil, Carlito, sans-serif; font-weight: 800; font-size: 52px; fill: var(--gelb); stroke: #000; stroke-width: 4px; paint-order: stroke; }
+.comicstreifen .bl, .comicstreifen .klack { opacity: 0; transform: scale(.85); transform-box: fill-box; transform-origin: center bottom; transition: opacity .35s ease, transform .35s ease; }
+.comicstreifen .cp.sp .bl, .comicstreifen .cp.sp .klack { opacity: 1; transform: none; }
+.comicstreifen .cp.alt .bl, .comicstreifen .cp.alt .klack { opacity: .55; }
+.comicstreifen .nochmal { grid-column: 1 / -1; justify-self: end; line-height: 1.2; background: var(--plan); color: var(--text); border: 1.5px solid #2c5b88; border-radius: 10px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+@media (max-width: 640px) { .comicstreifen { grid-template-columns: 1fr; width: 100%; left: 0; transform: none; } }
 :root { --nacht: #07182b; --plan: #0b2a4a; --linie: #cfe3f7; --hell: #9cc3e8; --gelb: #ffcf5a; --gruen: #7fe0a0; --rot: #ff7a6b; --text: #d8e6f5; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--nacht); color: var(--text); font: 17px/1.45 Carlito, Calibri, Arial, sans-serif; }
@@ -150,6 +163,7 @@ canvas { width: 100%; height: auto; display: block; border-radius: 12px; backgro
     <p class="mono" style="margin:0 0 6px;color:var(--hell);letter-spacing:.15em">ESCAPEROOM · PHYSIK · ENERGIE · PHASE 2</p>
     <h1>Nachts im Energiemuseum</h1>
   </div>
+  <figure class="comicstreifen" id="comicstreifen" aria-label="Comic: Die vier Freunde sind nachts im Museum eingeschlossen"><div class="cp" data-i="0"><img src="../assets/energie/Escape_Panel1.jpg" width="700" height="700" alt="Nachts in der Museumshalle: Noah, Elif mit Taschenlampe, Fenja und Mats beugen sich über eine Vitrine mit alten Glühbirnen und Stromzählern. Mondlicht fällt durch das Glasdach."><svg viewBox="0 0 700 700" aria-hidden="true"><g class="bl"><path d="M281,88 L205,140 L299,88" fill="#fff" stroke="#000" stroke-width="3" stroke-linejoin="round"/><rect x="250" y="14" width="200" height="76" rx="18" fill="#fff" stroke="#000" stroke-width="3"/><path d="M283,86 L217.75,132.5 L297,86" fill="#fff"/><text y="46.1" text-anchor="middle" font-size="26"><tspan x="350.0" dy="0">Wo sind denn</tspan><tspan x="350.0" dy="30">alle hin?</tspan></text></g></svg></div><div class="cp" data-i="1"><img src="../assets/energie/Escape_Panel2.jpg" width="700" height="700" alt="Am Notausgang: Fenja zieht mit beiden Händen am Griff der Stahltür, Elif leuchtet mit der Taschenlampe, Noah und Mats stehen erschrocken dahinter. Neben der Tür ein Tastenfeld."><svg viewBox="0 0 700 700" aria-hidden="true"><g class="bl"><path d="M461,112 L470,165 L479,112" fill="#fff" stroke="#000" stroke-width="3" stroke-linejoin="round"/><rect x="320" y="14" width="200" height="100" rx="18" fill="#fff" stroke="#000" stroke-width="3"/><path d="M463,110 L470.0,157.35 L477,110" fill="#fff"/><text y="43.1" text-anchor="middle" font-size="26"><tspan x="420.0" dy="0">Die Tür geht nur</tspan><tspan x="420.0" dy="30">mit einem</tspan><tspan x="420.0" dy="30">Code auf!</tspan></text></g><text class="klack" x="640" y="438" text-anchor="middle">KLACK!</text></svg></div><div class="cp" data-i="2"><img src="../assets/energie/Escape_Panel3.jpg" width="700" height="700" alt="Vor einer Schautafel: Mats zeigt auf ein Energieflussdiagramm und ein Energielabel, Elif leuchtet, Noah und Fenja schauen zu. Davor Modelle von Windrad und Wasserrad."><svg viewBox="0 0 700 700" aria-hidden="true"><g class="bl"><path d="M341,108 L350,160 L359,108" fill="#fff" stroke="#000" stroke-width="3" stroke-linejoin="round"/><rect x="212" y="10" width="276" height="100" rx="18" fill="#fff" stroke="#000" stroke-width="3"/><path d="M343,106 L350.0,152.5 L357,106" fill="#fff"/><text y="39.1" text-anchor="middle" font-size="26"><tspan x="350.0" dy="0">Die Codes stecken</tspan><tspan x="350.0" dy="30">in den Exponaten.</tspan><tspan x="350.0" dy="30">Wir müssen rechnen!</tspan></text></g></svg></div><button type="button" class="nochmal" id="nochmal" hidden>Nochmal ansehen</button></figure>
   <div class="karte">
     <p style="margin-top:0">Ihr habt beim Museumsbesuch die Zeit vergessen. Jetzt ist das <b>Wissenschaftsmuseum</b> geschlossen, der Strom läuft nur noch über den <b>Notstrom-Akku</b> – und alle Türen sind verriegelt.</p>
     <p>Die Codes für die Türen stecken in den Exponaten der Ausstellung „Energie im Alltag“. Rechnet auf eurem Blatt, knackt die Schlösser und findet das Lösungswort für den Ausgang. Jeder falsche Code kostet etwas Akku.</p>
@@ -753,5 +767,26 @@ canvas { width: 100%; height: auto; display: block; border-radius: 12px; backgro
 })();
 </script>
 </div>
+
+<script>
+(function () {
+  var f = document.getElementById('comicstreifen'); if (!f) return;
+  var p = f.querySelectorAll('.cp'), n = document.getElementById('nochmal'), tt = [];
+  function setz(i, k, an) { p[i].classList.toggle(k, an); }
+  function ende() { for (var i = 0; i < 3; i++) { setz(i, 'an', true); setz(i, 'sp', true); setz(i, 'alt', false); } n.hidden = false; }
+  function spiel() {
+    tt.forEach(clearTimeout); tt = []; n.hidden = true;
+    for (var i = 0; i < 3; i++) { setz(i, 'an', false); setz(i, 'sp', false); setz(i, 'alt', false); }
+    [0, 1, 2].forEach(function (i) {
+      tt.push(setTimeout(function () { if (i) { setz(i - 1, 'an', false); setz(i - 1, 'alt', true); } setz(i, 'an', true); }, i * 5000 + 300));
+      tt.push(setTimeout(function () { setz(i, 'sp', true); }, i * 5000 + 1200));
+    });
+    tt.push(setTimeout(ende, 15300));
+  }
+  n.onclick = spiel;
+  var ruhig = false; try { ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  if (ruhig) ende(); else spiel();
+})();
+</script>
 </body>
 </html>
