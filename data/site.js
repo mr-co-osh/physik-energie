@@ -50,7 +50,8 @@ window.SITE = {
         { typ: 'quiz', titel: 'Energielabel lesen', kurz: 'Effizienzklassen vergleichen', n: 'basis', ein: true, href: 'uebung.html#energielabel' },
         { typ: 'schaetzen', titel: 'Ein Jahr Zocken', kurz: 'Fermi-Aufgabe', n: 'beide', href: 'uebung.html#zocken' },
         { typ: 'sim', titel: 'Stromkosten-Detektiv', kurz: 'Code aus 07A', n: 'basis', lock: true, href: 'sim/stromkosten-detektiv.html' },
-        { typ: 'sim', titel: 'Geräte-Duell', kurz: 'Wiederholung „Stromkreise“', n: 'basis', open: true, href: 'sim/geraete-duell.html' }
+        { typ: 'sim', titel: 'Geräte-Duell', kurz: 'Wiederholung „Stromkreise“', n: 'basis', open: true, href: 'sim/geraete-duell.html' },
+        { typ: 'quiz', titel: 'Denk-Comic: Standby', kurz: 'Wem stimmst du zu? Elif, Fenja, Noah oder Mats', n: 'basis', ein: true, href: 'denkcomic.html#dc02' }
       ] },
     { id: 'wirkung', phase: 3, ds: 'DS 8, 10', titel: 'Wirkungsgrad & Kraftwerk',
       text: 'Wirkungsgrad berechnen, Wärmekraftwerk, Kraft-Wärme-Kopplung',
