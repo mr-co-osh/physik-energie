@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Denk-Comic · Energie</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .dc-wrap { max-width: 1000px; margin: 0 auto; padding: 18px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 16px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .panel h2 { font-size: 22px; color: var(--ink); }
+  .note { font-size: 14px; color: var(--muted); }
+  .comic { background: #fff; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 0; }
+  @font-face { font-family: "Comic Neue"; src: url("assets/fonts/comic-neue-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+  .blasen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: end; padding: 0 6px; margin-bottom: -22px; position: relative; z-index: 2; }
+  .blase { position: relative; color: #111; padding: 12px 14px 14px; text-align: center; font: 700 21px/1.2 "Comic Neue", "Carlito", sans-serif; }
+  .blase > span, .blase > b { position: relative; z-index: 1; }
+  .blase .wer { display: block; font: 700 13px var(--f-text); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 3px; position: relative; z-index: 1; }
+  .blase .txt { position: relative; z-index: 1; display: block; }
+  .blase svg.rahmen { position: absolute; left: 0; top: 0; overflow: visible; z-index: 0; }
+  .comic { container-type: inline-size; }
+  .blase { transform: translateY(calc(var(--tief, 0) * 1cqw)); }
+  .comic .bild { position: relative; z-index: 1; }
+  .comic img { width: 100%; height: auto; display: block; border-radius: 4px; }
+  .w-elif { --farbe: #B8860B; } .w-fenja { --farbe: #0F7C80; } .w-noah { --farbe: #C2362B; } .w-mats { --farbe: #7A55A8; }
+  .blase .wer, .wahl .nb .wer { color: var(--farbe); }
+  @media (max-width: 640px) {
+    .blasen { grid-template-columns: 1fr; order: 2; padding: 12px 2px 0; gap: 8px; margin-bottom: 0; }
+    .blase { text-align: left; background: #fff; border: 2.5px solid #111; border-left: 8px solid var(--farbe); border-radius: 12px; font-size: 19px; }
+    .blase svg.rahmen { display: none; }
+    .blase { transform: none; }
+  }
+  .frage { font: 700 19px var(--f-text); color: var(--ink); }
+  .wahl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 640px) { .wahl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .nb { font: 700 17px var(--f-text); min-height: 48px; padding: 8px 12px; border-radius: 10px; border: 2px solid var(--blue); background: var(--surface); color: var(--ink); cursor: pointer; }
+  .nb[aria-pressed="true"] { background: var(--sky); border-width: 3px; }
+  .nb.voll { background: var(--blue); color: #fff; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nb.voll { color: #0B1824; } }
+  :root[data-theme="dark"] .nb.voll { color: #0B1824; }
+  textarea { font: 17px/1.4 var(--f-text); width: 100%; min-height: 90px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+  .fehler { color: var(--bad); font-weight: 700; min-height: 20px; }
+  .antwort { border-left: 6px solid var(--farbe); background: var(--sky); border-radius: 0 10px 10px 0; padding: 10px 12px; }
+  .antwort b { color: var(--farbe); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .antwort b, :root:not([data-theme="light"]) .blase .wer { filter: brightness(1.6); } }
+  .loesung { border: 2px solid var(--blue); border-radius: 12px; padding: 12px 14px; }
+  .loesung h3 { color: var(--blue); font-size: 18px; margin-bottom: 6px; }
+  .niveau { display: flex; gap: 6px; }
+  .niveau .nb { font-size: 15px; min-height: 40px; }
+  .ki { font-size: 12px; color: var(--muted); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header class="band band-mini"><div class="wrap"><a class="back" href="./">← Energie</a><h1>Denk-Comic</h1></div></header>
+<main class="dc-wrap">
+  <section class="panel">
+    <div class="row" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center">
+      <p class="note" id="dc-ort"></p>
+      <div class="niveau" role="group" aria-label="Niveau"><button class="nb" data-n="basis" aria-pressed="true">Basis</button><button class="nb" data-n="ein" aria-pressed="false">Einstieg</button></div>
+    </div>
+    <h2 id="dc-titel"></h2>
+    <div class="comic">
+      <div class="blasen" id="blasen"></div>
+      <div class="bild"><img id="bild" alt=""></div>
+    </div>
+    <p class="ki">Illustration: eigene Figuren, mit KI (ChatGPT) erstellt.</p>
+  </section>
+
+  <section class="panel">
+    <p class="frage">Wem stimmst du zu?</p>
+    <div class="wahl" id="wahl" role="group" aria-label="Figur wählen"></div>
+    <label for="weil"><b>Begründe kurz:</b> Ich stimme … zu, weil …</label>
+    <textarea id="weil" maxlength="400"></textarea>
+    <div><button class="nb voll" id="zeigen">Was sagen die anderen?</button></div>
+    <p class="fehler" id="fehler" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" id="antworten" hidden>
+    <p class="frage">Die vier antworten dir</p>
+    <div id="antwortListe" style="display:flex;flex-direction:column;gap:10px"></div>
+    <p>Hast du deine Meinung geändert? Das ist erlaubt – auch die vier ändern manchmal ihre Meinung.</p>
+    <div><button class="nb" id="aufloesen">Auflösung zeigen</button></div>
+    <div class="loesung" id="loesung" hidden><h3>Auflösung</h3><div id="loesungText"></div></div>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var FIG = { elif: 'Elif', fenja: 'Fenja', noah: 'Noah', mats: 'Mats' };
+  var DC = {"dc01": {"titel": "Der Akku ist leer – wo ist die Energie?", "ort": "Denk-Comic 1 · Phase 1 · Rückblick DS 3", "bild": "assets/energie/Energie_DC01_akku_leer.jpg", "alt": "Elif, Fenja, Noah und Mats stehen an einem Tisch im Klassenraum. Darauf liegen ein Handy und ein Ladekabel. Elif zeigt auf das Handy, Fenja hebt den Zeigefinger, Noah breitet die Hände aus, Mats hat die Hand am Kinn.", "figuren": [{"id": "elif", "tief": 7.5, "spitze": 84, "basis": "Der Akku ist leer. Die Energie ist also weg – verbraucht.", "ein": "Akku leer. Die Energie ist weg.", "antwort": "Wenn ich mir das als Bild vorstelle: Die Pfeile gehen ja aus dem Handy raus – als Licht und als thermische Energie. Weg ist also nichts. Okay, „verbraucht“ ist das falsche Wort."}, {"id": "fenja", "tief": 4, "spitze": 52, "basis": "Nö. Die Energie steckt noch im Handy drin. Deshalb war es beim Zocken so warm.", "ein": "Die Energie ist noch im Handy.", "antwort": "Ich hab nachgefühlt: Eine Stunde später ist das Handy wieder kalt. Die thermische Energie ist also nicht drin geblieben, sondern ins Zimmer gegangen. Halb richtig, würde ich sagen."}, {"id": "noah", "tief": 0, "spitze": 36, "basis": "Die ist noch da – als thermische Energie im Zimmer. Nur nutzen kann man sie nicht mehr.", "ein": "Die Energie ist jetzt Wärme im Zimmer.", "antwort": "Mal grob: Das Display leuchtet, der Chip wird warm – am Ende landet alles als thermische Energie im Zimmer. Nur so verteilt, dass keiner mehr was damit anfangen kann."}, {"id": "mats", "tief": 1.5, "spitze": 24, "basis": "Energie bleibt erhalten. Also dürfte der Akku eigentlich nie leer werden.", "ein": "Energie bleibt. Der Akku wird nie leer.", "antwort": "Hm. Moment. Erhalten heißt nicht nutzbar. Die Energie ist noch da, aber nicht mehr im Akku. Okay. Erwischt."}], "loesung": "<p><b>Noah hat recht.</b> Energie wird nicht verbraucht, sondern <b>umgewandelt</b>: Im Akku ist chemische Energie gespeichert. Beim Benutzen wird sie zu elektrischer Energie und schließlich zu Licht und <b>thermischer Energie</b>, die an die Umgebung geht.</p><p><b>Mats’ Satz stimmt</b> – Energie bleibt erhalten. Aber sie ist danach <b>entwertet</b>: so verteilt, dass man sie kaum noch nutzen kann. Deshalb wird der Akku trotzdem leer.</p><p><b>Fenja hat zur Hälfte recht:</b> Das Handy wird warm. Die thermische Energie bleibt aber nicht im Handy, sie geht an die Luft im Zimmer.</p><p><b>Elif</b> benutzt die Alltagssprache: „verbraucht“. In der Physik sagt man „umgewandelt“ oder „entwertet“.</p>"}};
+  var $ = function (id) { return document.getElementById(id); };
+  var id = (location.hash || '').replace('#', '');
+  if (!DC[id]) id = Object.keys(DC)[0];
+  var d = DC[id], niveau = 'basis', wahl = null;
+  try { niveau = localStorage.getItem('denkcomic-niveau') || 'basis'; } catch (e) {}
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function blasen() {
+    var b = $('blasen'); b.innerHTML = '';
+    d.figuren.forEach(function (f) {
+      var el = document.createElement('div'); el.className = 'blase w-' + f.id; el.style.setProperty('--spitze', f.spitze + '%');
+      el.dataset.spitze = f.spitze;
+      el.style.setProperty('--tief', f.tief || 0);
+      el.innerHTML = '<span class="wer">' + FIG[f.id] + '</span><span class="txt">' + esc(niveau === 'ein' ? f.ein : f.basis) + '</span>';
+      b.appendChild(el);
+    });
+    rahmen();
+    Array.prototype.forEach.call(document.querySelectorAll('.niveau .nb'), function (x) { x.setAttribute('aria-pressed', String(x.dataset.n === niveau)); });
+  }
+  // Sprechblase als ein geschlossener Umriss: abgerundetes Rechteck mit Spitze nach unten
+  function rahmen() {
+    Array.prototype.forEach.call(document.querySelectorAll('.blase'), function (el) {
+      var alt = el.querySelector('svg.rahmen'); if (alt) alt.remove();
+      var w = el.offsetWidth, h = el.offsetHeight, r = 16, sp = 30;
+      var bx = Math.max(r + 14, Math.min(w - r - 14, w * (+el.dataset.spitze) / 100)), tx = bx + (bx < w / 2 ? -6 : 6);
+      var d = 'M' + r + ',0 H' + (w - r) + ' Q' + w + ',0 ' + w + ',' + r + ' V' + (h - r) + ' Q' + w + ',' + h + ' ' + (w - r) + ',' + h +
+              ' H' + (bx + 11) + ' Q' + (bx + 3) + ',' + (h + 12) + ' ' + tx + ',' + (h + sp) + ' Q' + (bx - 3) + ',' + (h + 10) + ' ' + (bx - 11) + ',' + h +
+              ' H' + r + ' Q0,' + h + ' 0,' + (h - r) + ' V' + r + ' Q0,0 ' + r + ',0 Z';
+      var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('class', 'rahmen'); svg.setAttribute('width', w); svg.setAttribute('height', h + sp); svg.setAttribute('aria-hidden', 'true');
+      var pa = document.createElementNS(ns, 'path'); pa.setAttribute('d', d); pa.setAttribute('fill', '#fff'); pa.setAttribute('stroke', '#111');
+      pa.setAttribute('stroke-width', '3'); pa.setAttribute('stroke-linejoin', 'round'); svg.appendChild(pa); el.insertBefore(svg, el.firstChild);
+    });
+  }
+  window.addEventListener('resize', rahmen);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(rahmen);
+  $('dc-titel').textContent = d.titel; $('dc-ort').textContent = d.ort;
+  $('bild').src = d.bild; $('bild').alt = d.alt;
+  d.figuren.forEach(function (f) {
+    var k = document.createElement('button'); k.className = 'nb w-' + f.id; k.setAttribute('aria-pressed', 'false');
+    k.innerHTML = '<span class="wer">' + FIG[f.id] + '</span>';
+    k.onclick = function () { wahl = f.id; $('fehler').textContent = ''; Array.prototype.forEach.call($('wahl').children, function (x) { x.setAttribute('aria-pressed', String(x === k)); }); };
+    $('wahl').appendChild(k);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.niveau .nb'), function (x) {
+    x.onclick = function () { niveau = x.dataset.n; try { localStorage.setItem('denkcomic-niveau', niveau); } catch (e) {} blasen(); };
+  });
+  $('weil').oninput = function () { $('fehler').textContent = ''; };
+  $('zeigen').onclick = function () {
+    if (!wahl) { $('fehler').textContent = 'Wähle zuerst, wem du zustimmst.'; return; }
+    if ($('weil').value.trim().length < 10) { $('fehler').textContent = 'Schreib zuerst kurz deine Begründung auf.'; return; }
+    var l = $('antwortListe'); l.innerHTML = '';
+    d.figuren.forEach(function (f) {
+      var p = document.createElement('p'); p.className = 'antwort w-' + f.id;
+      p.innerHTML = '<b>' + FIG[f.id] + (f.id === wahl ? ' (deine Wahl)' : '') + ':</b> ' + esc(f.antwort);
+      l.appendChild(p);
+    });
+    $('antworten').hidden = false; $('antworten').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  $('aufloesen').onclick = function () { $('loesungText').innerHTML = d.loesung; $('loesung').hidden = false; };
+  blasen();
+})();
+</script>
+<style>
+.stdfuss{display:block;clear:both;margin:32px 0 0;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));border-top:1px solid rgba(128,128,128,.35);font:12.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:inherit;text-align:left;position:relative;z-index:1}
+.stdfuss *{box-sizing:border-box}
+.stdfuss p{margin:0 0 8px;max-width:72ch}
+.stdfuss .stdfuss-row{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center}
+.stdfuss .stdfuss-row button{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:5px 0;min-height:30px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.stdfuss .stdfuss-row button::before{content:"";border:4.5px solid transparent;border-left:6px solid currentColor;border-right:0;transition:transform .15s}
+.stdfuss .stdfuss-row button[aria-expanded="true"]::before{transform:rotate(90deg)}
+.stdfuss .stdfuss-row button[aria-expanded="true"]{text-decoration:underline;text-underline-offset:3px}
+.stdfuss .stdfuss-panel{max-width:72ch;margin-top:4px}
+.stdfuss .stdfuss-panel[hidden]{display:none}
+.stdfuss ul{margin:4px 0 8px;padding-left:20px}
+.stdfuss li{margin:3px 0}
+.stdfuss a{color:inherit;text-decoration:underline}
+.stdfuss .stdfuss-hint{opacity:.75;font-size:12px}
+</style>
+<footer class="stdfuss" lang="de">
+<p>Eigenes Unterrichtsmaterial. Kein offizielles Material der Bremer Bildungsbehörde. Dein Fortschritt wird nur in diesem Browser gespeichert.</p>
+<div class="stdfuss-row">
+<button type="button" aria-expanded="false" aria-controls="stdfuss-p1">Datenschutz</button>
+<button type="button" aria-expanded="false" aria-controls="stdfuss-p2">Impressum</button>
+<button type="button" aria-expanded="false" aria-controls="stdfuss-p3">Schriftlizenzen</button>
+</div>
+<div class="stdfuss-panel" id="stdfuss-p1" hidden>
+<ul>
+<li><b>Keine Datensammlung:</b> Diese Seite erhebt keine personenbezogenen Daten. Keine Anmeldung, keine Cookies, kein Tracking, keine Formulare, die Daten verschicken.</li>
+<li><b>Speicherung nur im Browser:</b> Fortschritt und Eingaben werden höchstens im Speicher deines Browsers auf diesem Gerät abgelegt (localStorage) und nicht übertragen. Du kannst sie in den Einstellungen deines Browsers löschen.</li>
+<li><b>Hosting:</b> Die Seite liegt bei GitHub Pages (GitHub, Inc., USA). GitHub verarbeitet beim Aufruf technisch notwendige Daten wie deine IP-Adresse. <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a></li>
+<li><b>Nichts von fremden Servern:</b> Schriften, Skripte und Bilder werden von dieser Seite selbst geladen.</li>
+<li><b>Deine Rechte:</b> Nach der DSGVO hast du das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung sowie auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.</li>
+<li><b>Verantwortlich:</b> siehe Impressum.</li>
+<li><b>Datenschutzbeauftragter:</b> datenschutz nord GmbH, Konsul-Smidt-Straße 88, 28217 Bremen, office@datenschutz-nord.de</li>
+</ul> <a href="datenschutz.html">Ausführliche Fassung</a>
+</div>
+<div class="stdfuss-panel" id="stdfuss-p2" hidden>
+<p><b>Oberschule an der Hermannsburg</b><br>Hermannsburg 32f<br>28259 Bremen<br>E-Mail: 505@schule.bremen.de</p>
+<p>Vertreten durch den Schulleiter Achim Kaschub</p>
+</div>
+<div class="stdfuss-panel" id="stdfuss-p3" hidden>
+<p>Alle Schriften werden von dieser Seite selbst geladen, ohne Verbindung zu Google oder anderen Schriftdiensten. Sie stehen unter der SIL Open Font License 1.1 und wurden nicht verändert.</p>
+<ul><li><b>Comic Neue</b> – Copyright 2014 The Comic Neue Project Authors</li><li><b>Carlito</b> – Copyright 2013 The Carlito Project Authors, with Reserved Font Name &quot;Carlito&quot;</li><li><b>Big Shoulders Display</b> – Copyright 2019 The Big Shoulders Project Authors</li><li><b>Big Shoulders Stencil Display</b> – Copyright 2019 The Big Shoulders Project Authors</li><li><b>IBM Plex Sans</b> – Copyright © 2017 IBM Corp. with Reserved Font Name &quot;Plex&quot;</li><li><b>IBM Plex Mono</b> – Copyright © 2017 IBM Corp. with Reserved Font Name &quot;Plex&quot;</li><li><b>Barlow Condensed</b> – Copyright 2017 The Barlow Project Authors</li><li><b>JetBrains Mono</b> – Copyright 2020 The JetBrains Mono Project Authors</li><li><b>Source Sans 3</b> – Copyright 2010-2024 Adobe, with Reserved Font Name &#x27;Source&#x27;. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries.</li></ul>
+<a href="assets/fonts/LIZENZEN.txt" target="_blank" rel="noopener">Vollständiger Lizenztext</a> (öffnet in neuem Tab)
+</div>
+<noscript><style>.stdfuss .stdfuss-panel[hidden]{display:block}.stdfuss .stdfuss-row{display:none}</style></noscript>
+<script>(function(){var b=document.querySelectorAll('.stdfuss-row button');b.forEach(function(x){x.addEventListener('click',function(){var on=x.getAttribute('aria-expanded')!=='true';b.forEach(function(y){y.setAttribute('aria-expanded','false');document.getElementById(y.getAttribute('aria-controls')).hidden=true;});if(on){x.setAttribute('aria-expanded','true');document.getElementById(x.getAttribute('aria-controls')).hidden=false;}});});})();</script>
+</footer>
+<script src="assets/vollbild.js"></script>
+</body>
+</html>

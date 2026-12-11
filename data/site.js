@@ -32,7 +32,8 @@ window.SITE = {
         { typ: 'zuordnen', titel: 'Energieformen zuordnen', kurz: 'Bilder und Energieformen', n: 'basis', ein: true, href: 'uebung.html#energieformen' },
         { typ: 'zuordnen', titel: 'Umwandlungsketten sortieren', kurz: 'Vom Wasserrad bis zur Pumpe', n: 'beide', href: 'uebung.html#umwandlungsketten' },
         { typ: 'quiz', titel: 'Alltag oder Physik?', kurz: 'Zehn Sätze prüfen', n: 'basis', ein: true, href: 'uebung.html#alltag-physik' },
-        { typ: 'quiz', titel: 'Energieflussdiagramm ergänzen', kurz: 'Pfeile und Prozente', n: 'beide', href: 'uebung.html#flussdiagramm' }
+        { typ: 'quiz', titel: 'Energieflussdiagramm ergänzen', kurz: 'Pfeile und Prozente', n: 'beide', href: 'uebung.html#flussdiagramm' },
+        { typ: 'quiz', titel: 'Denk-Comic: Akku leer', kurz: 'Wem stimmst du zu? Elif, Fenja, Noah oder Mats', n: 'basis', ein: true, href: 'denkcomic.html#dc01' }
       ] },
     { id: 'berechnen', phase: 1, ds: 'DS 4–6', titel: 'Energie berechnen',
       text: 'Lageenergie und Bewegungsenergie berechnen, Energiebilanzen aufstellen',
