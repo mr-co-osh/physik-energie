@@ -14,7 +14,7 @@
   .note { font-size: 14px; color: var(--muted); }
   .comic { background: #fff; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 0; }
   @font-face { font-family: "Comic Neue"; src: url("assets/fonts/comic-neue-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-  .blasen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: end; padding: 0 5.5%; margin-bottom: -22px; position: relative; z-index: 2; }
+  .blasen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: end; padding: 0; margin-bottom: -22px; position: relative; z-index: 2; }
   .blase { position: relative; color: #111; padding: 12px 14px 14px; text-align: center; font: 700 21px/1.2 "Comic Neue", "Carlito", sans-serif; }
   .blase > span, .blase > b { position: relative; z-index: 1; }
   .blase .wer { display: block; font: 700 13px var(--f-text); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 3px; position: relative; z-index: 1; }
@@ -22,7 +22,8 @@
   .blase svg.rahmen { position: absolute; left: 0; top: 0; overflow: visible; z-index: 0; }
   .comic { container-type: inline-size; }
   .blase { transform: translateY(calc(var(--tief, 0) * 1cqw)); }
-  .comic .bild { position: relative; z-index: 1; }
+  .comic .bild { position: relative; z-index: 1; margin: 0 6%; }
+  @media (max-width: 640px) { .comic .bild { margin: 0; } }
   .comic img { width: 100%; height: auto; display: block; border-radius: 4px; }
   .w-elif { --farbe: #B8860B; } .w-fenja { --farbe: #0F7C80; } .w-noah { --farbe: #C2362B; } .w-mats { --farbe: #7A55A8; }
   .blase .wer, .wahl .nb .wer { color: var(--farbe); }
