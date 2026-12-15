@@ -22,7 +22,7 @@
 .comicstreifen .bl, .comicstreifen .klack { opacity: 0; transform: scale(.85); transform-box: fill-box; transform-origin: center bottom; transition: opacity .35s ease, transform .35s ease; }
 .comicstreifen .cp.sp .bl, .comicstreifen .cp.sp .klack { opacity: 1; transform: none; }
 .comicstreifen .cp.alt .bl, .comicstreifen .cp.alt .klack { opacity: .55; }
-.comicstreifen .nochmal { grid-column: 1 / -1; justify-self: end; line-height: 1.2; background: var(--plan); color: var(--text); border: 1.5px solid #2c5b88; border-radius: 10px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+.comicstreifen-alt-nochmal { line-height: 1.2; background: var(--plan); color: var(--text); border: 1.5px solid #2c5b88; border-radius: 10px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
 @media (max-width: 640px) { .comicstreifen { grid-template-columns: 1fr; width: 100%; left: 0; transform: none; } }
 :root { --nacht: #07182b; --plan: #0b2a4a; --linie: #cfe3f7; --hell: #9cc3e8; --gelb: #ffcf5a; --gruen: #7fe0a0; --rot: #ff7a6b; --text: #d8e6f5; }
 * { box-sizing: border-box; }
@@ -44,6 +44,38 @@ button { font: inherit; cursor: pointer; }
 .figwahl button, .moduswahl button { background: #0d2f52; border: 2px solid #2c5b88; border-radius: 12px; color: var(--text); padding: 8px 14px; min-height: 64px; display: flex; align-items: center; gap: 10px; }
 .figwahl button[aria-pressed="true"], .moduswahl button[aria-pressed="true"] { border-color: var(--gelb); background: #173f66; }
 .rollen { margin: 6px 0 0; padding-left: 20px; }
+/* Ein-Bildschirm-Ansicht (iPad quer): Start in zwei Schirmen, kein Scrollen */
+#start { max-width: 1040px; }
+.schirm { display: flex; flex-direction: column; gap: 12px; }
+.schirm[hidden] { display: none; }
+.kicker { margin: 0 0 4px; color: var(--hell); letter-spacing: .15em; font-size: 13px; }
+.intro p { margin: 0; }
+.rollenzeile { margin-top: 8px !important; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+.rollenzeile span { border: 1px solid #3d6a96; border-radius: 999px; padding: 2px 10px; font-size: 14px; background: #0b2440; }
+.knoepfe { display: flex; gap: 10px; flex-wrap: wrap; }
+#schirm1 .knoepfe { justify-content: center; }
+.wahl { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; }
+.wahl h2 { font-size: 22px; margin-bottom: 12px; }
+.wahl .figwahl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.wahl .figwahl button { min-height: 110px; font-size: 20px; justify-content: flex-start; }
+.wahl .figwahl img { width: 88px !important; height: 88px !important; }
+.wahl .moduswahl { flex-direction: column; }
+.wahl .moduswahl button { min-height: 80px; text-align: left; }
+@media (min-width: 900px) {
+  body { min-height: 100dvh; display: flex; flex-direction: column; }
+  .wrap { flex: 1; width: 100%; display: flex; flex-direction: column; padding-block: 10px 0; }
+  #start { flex: 1; width: 100%; display: flex; flex-direction: column; }
+  .schirm { flex: 1; }
+  #schirm2 { justify-content: center; }
+  #schirm1 .comicstreifen { width: 100%; left: 0; transform: none; }
+  #schirm1 h1 { font-size: 36px; }
+  #schirm1 .kicker { font-size: 12px; }
+  #schirm1 .intro { padding: 10px 16px; font-size: 15px; }
+  #schirm1 { gap: 8px; }
+  #schirm2 h1 { font-size: 44px; }
+}
+@media (max-width: 899px) { .wahl { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .wahl .figwahl button { min-height: 72px; font-size: 17px; padding: 6px 8px; gap: 8px; } .wahl .figwahl img { width: 52px !important; height: 52px !important; } .wahl .figwahl button > * { min-width: 0; } }
 /* Spiel */
 #spiel[hidden], #start[hidden] { display: none; }
 .hud { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; font-size: 15px; }
@@ -150,6 +182,27 @@ canvas { width: 100%; height: auto; display: block; border-radius: 12px; backgro
 .stdfuss a { color: #9cc3e8; }
 @media (max-width: 700px) { .pad { grid-template-columns: repeat(3, 30px); grid-template-rows: repeat(3, 30px); right: 4px; bottom: 4px; } .aktion { position: static; transform: none; display: block; margin: 10px auto 0; } .aktion[hidden] { display: none; } }
 @media (prefers-reduced-motion: reduce) { .akku i { transition: none; } }
+/* Seitenfuß als eine Zeile, Inhalte als Fenster */
+footer.stdfuss { display: flex; align-items: baseline; justify-content: center; gap: 4px 0; flex-wrap: wrap; margin-top: 8px; padding-block: 6px; border-top: 0; font-size: 13px; color: #8fb0d0; }
+footer.stdfuss > p { margin: 0; }
+footer .stdfuss-row { display: contents; }
+footer .stdfuss-row button { border: 0; border-radius: 0; padding: 0 0 0 10px; margin-left: 10px; border-left: 1px solid #3d6a96; font-size: 13px; font-weight: 700; color: #cfe3f7; text-decoration: underline; text-underline-offset: 3px; min-height: 0; line-height: 1.2; }
+footer .stdfuss-panel { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100vw - 32px)); max-height: 80dvh; overflow: auto; z-index: 50; margin: 0; padding: 14px 18px; border: 1.5px solid #2c5b88; box-shadow: 0 10px 40px rgba(0,0,0,.6); font-size: 14px; text-align: left; }
+footer .stdfuss-panel .zu { float: right; margin: 0 0 6px 10px; }
+/* Spielansicht ohne Scrollen (iPad quer) */
+@media (min-width: 900px) {
+  #spiel:not([hidden]) { flex: 1; display: flex; flex-direction: column; }
+  #spiel .buhne { width: min(100%, calc((100dvh - 150px) * 5 / 3)); margin: 0 auto; }
+  #spiel .leiste { width: min(100%, calc((100dvh - 150px) * 5 / 3)); margin: 6px auto 0; }
+}
+@media (pointer: coarse) { #spiel .leiste > span:first-child { visibility: hidden; } }
+@media (min-width: 900px) {
+  .tafel { max-width: 820px; }
+  .sortliste li { padding: 5px 10px; }
+  .sortliste li small { display: inline; margin-left: 10px; }
+  .efdwrap .efdbild { max-width: 500px; margin-inline: auto; }
+  .urkunde { width: auto; max-height: calc(92dvh - 250px); }
+}
 </style>
 </head>
 <body>
@@ -170,29 +223,38 @@ canvas { width: 100%; height: auto; display: block; border-radius: 12px; backgro
 <text x="76" y="244" text-anchor="middle" font-size="40" font-weight="700" fill="#1d2733">250</text><text x="76" y="266" text-anchor="middle" font-size="13" fill="#1d2733">kWh pro Jahr</text></g>
 </g></defs></svg>
 <section id="start">
+ <div id="schirm1" class="schirm">
   <div>
-    <p class="mono" style="margin:0 0 6px;color:var(--hell);letter-spacing:.15em">ESCAPEROOM · PHYSIK · ENERGIE · PHASE 2</p>
+    <p class="mono kicker">ESCAPEROOM · PHYSIK · ENERGIE · PHASE 2</p>
     <h1>Nachts im Energiemuseum</h1>
   </div>
-  <figure class="comicstreifen" id="comicstreifen" aria-label="Comic: Die vier Freunde sind nachts im Museum eingeschlossen"><div class="cp" data-i="0"><img src="../assets/energie/Escape_Panel1.jpg" width="700" height="700" alt="Nachts in der Museumshalle: Noah, Elif mit Taschenlampe, Fenja und Mats beugen sich über eine Vitrine mit alten Glühbirnen und Stromzählern. Mondlicht fällt durch das Glasdach."><svg viewBox="0 0 700 700" aria-hidden="true"><g class="bl"><path d="M281,88 L205,140 L299,88" fill="#fff" stroke="#000" stroke-width="3" stroke-linejoin="round"/><rect x="250" y="14" width="200" height="76" rx="18" fill="#fff" stroke="#000" stroke-width="3"/><path d="M283,86 L217.75,132.5 L297,86" fill="#fff"/><text y="46.1" text-anchor="middle" font-size="26"><tspan x="350.0" dy="0">Wo sind denn</tspan><tspan x="350.0" dy="30">alle hin?</tspan></text></g></svg></div><div class="cp" data-i="1"><img src="../assets/energie/Escape_Panel2.jpg" width="700" height="700" alt="Am Notausgang: Fenja zieht mit beiden Händen am Griff der Stahltür, Elif leuchtet mit der Taschenlampe, Noah und Mats stehen erschrocken dahinter. Neben der Tür ein Tastenfeld."><svg viewBox="0 0 700 700" aria-hidden="true"><g class="bl"><path d="M461,112 L470,165 L479,112" fill="#fff" stroke="#000" stroke-width="3" stroke-linejoin="round"/><rect x="320" y="14" width="200" height="100" rx="18" fill="#fff" stroke="#000" stroke-width="3"/><path d="M463,110 L470.0,157.35 L477,110" fill="#fff"/><text y="43.1" text-anchor="middle" font-size="26"><tspan x="420.0" dy="0">Die Tür geht nur</tspan><tspan x="420.0" dy="30">mit einem</tspan><tspan x="420.0" dy="30">Code auf!</tspan></text></g><text class="klack" x="640" y="438" text-anchor="middle">KLACK!</text></svg></div><div class="cp" data-i="2"><img src="../assets/energie/Escape_Panel3.jpg" width="700" height="700" alt="Vor einer Schautafel: Mats zeigt auf ein Energieflussdiagramm und ein Energielabel, Elif leuchtet, Noah und Fenja schauen zu. Davor Modelle von Windrad und Wasserrad."><svg viewBox="0 0 700 700" aria-hidden="true"><g class="bl"><path d="M341,108 L350,160 L359,108" fill="#fff" stroke="#000" stroke-width="3" stroke-linejoin="round"/><rect x="212" y="10" width="276" height="100" rx="18" fill="#fff" stroke="#000" stroke-width="3"/><path d="M343,106 L350.0,152.5 L357,106" fill="#fff"/><text y="39.1" text-anchor="middle" font-size="26"><tspan x="350.0" dy="0">Die Codes stecken</tspan><tspan x="350.0" dy="30">in den Exponaten.</tspan><tspan x="350.0" dy="30">Wir müssen rechnen!</tspan></text></g></svg></div><button type="button" class="nochmal" id="nochmal" hidden>Nochmal ansehen</button></figure>
-  <div class="karte">
-    <p style="margin-top:0">Ihr habt beim Museumsbesuch die Zeit vergessen. Jetzt ist das <b>Wissenschaftsmuseum</b> geschlossen, der Strom läuft nur noch über den <b>Notstrom-Akku</b> – und alle Türen sind verriegelt.</p>
-    <p>Die Codes für die Türen stecken in den Exponaten der Ausstellung „Energie im Alltag“. Rechnet auf eurem Blatt, knackt die Schlösser und findet das Lösungswort für den Ausgang. Jeder falsche Code kostet etwas Akku.</p>
-    <p style="margin-bottom:0"><b>Zu dritt an einem Gerät.</b> Wechselt in jedem Saal die Rollen:</p>
-    <ul class="rollen"><li><b>Steuerung:</b> bewegt die Figur und liest die Tafeln vor</li><li><b>Rechnen:</b> rechnet auf dem Blatt vor</li><li><b>Prüfen:</b> kontrolliert Einheiten und gibt den Code ein</li></ul>
+  <figure class="comicstreifen" id="comicstreifen" aria-label="Comic: Die vier Freunde sind nachts im Museum eingeschlossen"><div class="cp" data-i="0"><img src="../assets/energie/Escape_Panel1.jpg" width="700" height="700" alt="Nachts in der Museumshalle: Noah, Elif mit Taschenlampe, Fenja und Mats beugen sich über eine Vitrine mit alten Glühbirnen und Stromzählern. Mondlicht fällt durch das Glasdach."><svg viewBox="0 0 700 700" aria-hidden="true"><g class="bl"><path d="M281,88 L205,140 L299,88" fill="#fff" stroke="#000" stroke-width="3" stroke-linejoin="round"/><rect x="250" y="14" width="200" height="76" rx="18" fill="#fff" stroke="#000" stroke-width="3"/><path d="M283,86 L217.75,132.5 L297,86" fill="#fff"/><text y="46.1" text-anchor="middle" font-size="26"><tspan x="350.0" dy="0">Wo sind denn</tspan><tspan x="350.0" dy="30">alle hin?</tspan></text></g></svg></div><div class="cp" data-i="1"><img src="../assets/energie/Escape_Panel2.jpg" width="700" height="700" alt="Am Notausgang: Fenja zieht mit beiden Händen am Griff der Stahltür, Elif leuchtet mit der Taschenlampe, Noah und Mats stehen erschrocken dahinter. Neben der Tür ein Tastenfeld."><svg viewBox="0 0 700 700" aria-hidden="true"><g class="bl"><path d="M461,112 L470,165 L479,112" fill="#fff" stroke="#000" stroke-width="3" stroke-linejoin="round"/><rect x="320" y="14" width="200" height="100" rx="18" fill="#fff" stroke="#000" stroke-width="3"/><path d="M463,110 L470.0,157.35 L477,110" fill="#fff"/><text y="43.1" text-anchor="middle" font-size="26"><tspan x="420.0" dy="0">Die Tür geht nur</tspan><tspan x="420.0" dy="30">mit einem</tspan><tspan x="420.0" dy="30">Code auf!</tspan></text></g><text class="klack" x="640" y="438" text-anchor="middle">KLACK!</text></svg></div><div class="cp" data-i="2"><img src="../assets/energie/Escape_Panel3.jpg" width="700" height="700" alt="Vor einer Schautafel: Mats zeigt auf ein Energieflussdiagramm und ein Energielabel, Elif leuchtet, Noah und Fenja schauen zu. Davor Modelle von Windrad und Wasserrad."><svg viewBox="0 0 700 700" aria-hidden="true"><g class="bl"><path d="M341,108 L350,160 L359,108" fill="#fff" stroke="#000" stroke-width="3" stroke-linejoin="round"/><rect x="212" y="10" width="276" height="100" rx="18" fill="#fff" stroke="#000" stroke-width="3"/><path d="M343,106 L350.0,152.5 L357,106" fill="#fff"/><text y="39.1" text-anchor="middle" font-size="26"><tspan x="350.0" dy="0">Die Codes stecken</tspan><tspan x="350.0" dy="30">in den Exponaten.</tspan><tspan x="350.0" dy="30">Wir müssen rechnen!</tspan></text></g></svg></div></figure>
+  <div class="karte intro">
+    <p>Ihr habt beim Museumsbesuch die Zeit vergessen. Jetzt ist das <b>Wissenschaftsmuseum</b> geschlossen, der Strom läuft nur noch über den <b>Notstrom-Akku</b> – und alle Türen sind verriegelt. Die Codes stecken in den Exponaten: Rechnet auf eurem Blatt, knackt die Schlösser und findet das Lösungswort. Jeder falsche Code kostet Akku.</p>
+    <p class="rollenzeile"><b>Zu dritt an einem Gerät</b> – wechselt in jedem Saal die Rollen: <span><b>Steuerung:</b> laufen und vorlesen</span><span><b>Rechnen:</b> auf dem Blatt</span><span><b>Prüfen:</b> Einheiten und Code</span></p>
   </div>
-  <div class="karte">
-    <h2 style="font-size:22px">Figur wählen</h2>
-    <div class="figwahl" id="figwahl" style="margin-top:10px"></div>
+  <div class="knoepfe"><button class="btn go" id="los" type="button">Museum betreten</button><button class="btn" id="weiter" type="button" hidden>Weiterspielen</button><button type="button" class="btn nochmal" id="nochmal" hidden>Comic nochmal ansehen</button></div>
+ </div>
+ <div id="schirm2" class="schirm" hidden>
+  <div>
+    <p class="mono kicker">ESCAPEROOM · VORBEREITUNG</p>
+    <h1>Wer geht voran?</h1>
   </div>
-  <div class="karte">
-    <h2 style="font-size:22px">Niveau</h2>
-    <div class="moduswahl" id="moduswahl" style="margin-top:10px">
-      <button type="button" data-m="basis" aria-pressed="true"><b>Basis</b>&nbsp;– rechnen und Codes eingeben</button>
-      <button type="button" data-m="einstieg" aria-pressed="false"><b>Einstieg</b>&nbsp;– leichtere Aufgaben mit Auswahl</button>
+  <div class="wahl">
+    <div class="karte">
+      <h2>Figur wählen</h2>
+      <div class="figwahl" id="figwahl"></div>
+    </div>
+    <div class="karte">
+      <h2>Niveau</h2>
+      <div class="moduswahl" id="moduswahl">
+        <button type="button" data-m="basis" aria-pressed="true"><b>Basis</b>&nbsp;– rechnen und Codes eingeben</button>
+        <button type="button" data-m="einstieg" aria-pressed="false"><b>Einstieg</b>&nbsp;– leichtere Aufgaben mit Auswahl</button>
+      </div>
     </div>
   </div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn go" id="los" type="button">Museum betreten</button><button class="btn" id="weiter" type="button" hidden>Weiterspielen</button></div>
+  <div class="knoepfe"><button class="btn" id="zurueck" type="button">Zurück</button><button class="btn go" id="losgeht" type="button">Los geht's</button></div>
+ </div>
 </section>
 
 <section id="spiel" hidden>
@@ -220,10 +282,10 @@ canvas { width: 100%; height: auto; display: block; border-radius: 12px; backgro
 
 
 <footer class="stdfuss" lang="de">
-<p>Eigenes Unterrichtsmaterial. Kein offizielles Material der Bremer Bildungsbehörde. Dein Fortschritt wird nur in diesem Browser gespeichert.</p>
+<p>Eigenes Unterrichtsmaterial, kein offizielles Material der Bremer Bildungsbehörde</p>
 <div class="stdfuss-row">
-<button type="button" aria-expanded="false" aria-controls="stdfuss-p1">Datenschutz</button>
 <button type="button" aria-expanded="false" aria-controls="stdfuss-p2">Impressum</button>
+<button type="button" aria-expanded="false" aria-controls="stdfuss-p1">Datenschutz</button>
 <button type="button" aria-expanded="false" aria-controls="stdfuss-p3">Schriftlizenzen</button>
 </div>
 <div class="stdfuss-panel" id="stdfuss-p1" hidden>
@@ -247,6 +309,7 @@ canvas { width: 100%; height: auto; display: block; border-radius: 12px; backgro
 <a href="../assets/fonts/LIZENZEN.txt" target="_blank" rel="noopener">Vollständiger Lizenztext</a> (öffnet in neuem Tab)
 </div>
 <noscript><style>.stdfuss .stdfuss-panel[hidden]{display:block}.stdfuss .stdfuss-row{display:none}</style></noscript>
+<script>(function(){document.querySelectorAll('.stdfuss-panel').forEach(function(p){var z=document.createElement('button');z.type='button';z.className='btn zu';z.textContent='Schließen';z.onclick=function(){p.hidden=true;document.querySelectorAll('.stdfuss-row button').forEach(function(y){y.setAttribute('aria-expanded','false');});};p.insertBefore(z,p.firstChild);});document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('.stdfuss-panel:not([hidden]) .zu').forEach(function(z){z.click();});});})();</script>
 <script>(function(){var b=document.querySelectorAll('.stdfuss-row button');b.forEach(function(x){x.addEventListener('click',function(){var on=x.getAttribute('aria-expanded')!=='true';b.forEach(function(y){y.setAttribute('aria-expanded','false');document.getElementById(y.getAttribute('aria-controls')).hidden=true;});if(on){x.setAttribute('aria-expanded','true');document.getElementById(x.getAttribute('aria-controls')).hidden=false;}});});})();</script>
 </footer>
 <script>
@@ -775,7 +838,9 @@ canvas { width: 100%; height: auto; display: block; border-radius: 12px; backgro
     TUER.a.offen = !!S.geloest.zaehler; TUER.a.auf = TUER.a.offen ? 1 : 0; TUER.b.offen = !!S.geloest.s2; TUER.b.auf = TUER.b.offen ? 1 : 0; TUER.c.offen = !!S.geloest.s3; TUER.c.auf = TUER.c.offen ? 1 : 0; TUER.geheim.offen = !!S.geloest.schalter; TUER.geheim.auf = TUER.geheim.offen ? 1 : 0;
     document.getElementById('start').hidden = true; document.getElementById('spiel').hidden = false; hud(); cv.setAttribute('tabindex', '0'); cv.focus();
   }
-  document.getElementById('los').onclick = function () { starte(true); };
+  document.getElementById('los').onclick = function () { document.getElementById('schirm1').hidden = true; document.getElementById('schirm2').hidden = false; };
+  document.getElementById('zurueck').onclick = function () { document.getElementById('schirm2').hidden = true; document.getElementById('schirm1').hidden = false; };
+  document.getElementById('losgeht').onclick = function () { starte(true); };
   document.getElementById('weiter').onclick = function () { starte(false); };
   var neuB = document.getElementById('neu'), neuScharf = false;
   neuB.onclick = function () { if (!neuScharf) { neuScharf = true; neuB.textContent = 'Wirklich? Nochmal tippen'; setTimeout(function () { neuScharf = false; neuB.textContent = 'Neu starten'; }, 3000); return; } try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); };
