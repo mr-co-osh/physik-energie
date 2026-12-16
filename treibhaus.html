@@ -37,6 +37,7 @@
   .flow .box { stroke: #1f1f1f; }
   .flow .box { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
   .note { font-size: 14px; color: var(--muted); }
+  .wellenlegende { margin: 6px 0 0; text-align: center; }
   .duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px; align-items: start; }
   .panel h4 { font-size: 15px; color: var(--ink); margin: 0; }
   .panel h3, .panel h2, .panel p { margin: 0; }
@@ -195,6 +196,7 @@
         <text x="-27" y="-16" text-anchor="middle" fill="#fff" font-size="16" id="th-txt">+15 °C</text>
       </g>
     </svg>
+    <p class="note wellenlegende"><span style="color:#E8892E;font-weight:700">Sonnenlicht:</span> orange, kurze Wellen | <span style="color:#D64541;font-weight:700">Wärmestrahlung:</span> rot, lange Wellen</p>
     <div class="under">
       <div class="ctrls">
         <div class="ctrl" data-mode="rueck">
@@ -367,15 +369,17 @@
   function sonne() {
     var x = 160 + Math.random() * 420, sx = 110, sy = 70;
     var len = Math.hypot(x - sx, 340 - sy);
-    P.push({k: 'S', x: sx, y: sy, vx: (x - sx) / len * 220, vy: (340 - sy) / len * 220, e: el('line', {stroke: '#F59A3A', 'stroke-width': 5, 'stroke-linecap': 'round'})});
+    P.push({k: 'S', x: sx, y: sy, vx: (x - sx) / len * 220, vy: (340 - sy) / len * 220, ph: Math.random() * 6, e: el('polyline', {fill: 'none', stroke: '#F59A3A', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'})});
   }
   function waerme(x, y, dir) {
-    var e = el('polyline', {fill: 'none', stroke: '#D64541', 'stroke-width': 3.5, 'stroke-linecap': 'round'});
+    var e = el('polyline', {fill: 'none', stroke: '#D64541', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'});
     P.push({k: 'W', x: x, y: y, vx: 0, vy: dir * 150, dir: dir, ph: Math.random() * 6, e: e, test: dir < 0 ? 260 - Math.random() * 130 : 9999});
   }
   function zeichne(p) {
-    if (p.k === 'S') { var n = 22 / 220; p.e.setAttribute('x1', p.x - p.vx * n); p.e.setAttribute('y1', p.y - p.vy * n); p.e.setAttribute('x2', p.x); p.e.setAttribute('y2', p.y); }
-    else { var pts = []; for (var i = 0; i <= 12; i++) { var yy = p.y - p.dir * i * 2.6; pts.push((p.x + 5 * Math.sin(p.ph + i * 0.9)) + ',' + yy); } p.e.setAttribute('points', pts.join(' ')); }
+    // Sonnenlicht: kurze Wellen (kleine Wellenlänge), Wärmestrahlung: lange Wellen
+    var v = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / v, uy = p.vy / v, L = p.k === 'S' ? 36 : 46, lam = p.k === 'S' ? 8 : 22, A = p.k === 'S' ? 3.5 : 6.5, pts = [];
+    for (var s = 0; s <= L; s += 1.5) { var o = A * Math.sin(p.ph + s / lam * 2 * Math.PI); pts.push((p.x - ux * s - uy * o).toFixed(1) + ',' + (p.y - uy * s + ux * o).toFixed(1)); }
+    p.e.setAttribute('points', pts.join(' '));
   }
   var tS = 0, tW = 0, last = 0;
   function schritt(ts) {
@@ -387,7 +391,7 @@
     var rate = 0.10 * Math.pow(288 / (T + 273.15), 4);   // wärmere Erde strahlt mehr
     tW += dt; if (tW > rate) { tW = 0; waerme(150 + Math.random() * 640, 338, -1); }
     for (var i = P.length - 1; i >= 0; i--) {
-      var p = P[i]; p.x += p.vx * dt; p.y += p.vy * dt; if (p.k === 'W') p.ph += dt * 8;
+      var p = P[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.ph += dt * (p.k === 'S' ? 14 : 8);
       var weg = false;
       if (p.k === 'S' && p.vy > 0 && p.y >= 338) {
         var aL = alb; if (modus === 'eis') aL = p.x < eisF / 0.2 * 300 ? 0.8 : 0.17;
@@ -415,7 +419,8 @@
     var g = document.getElementById('statisch'); g.innerHTML = ''; if (!ruhig) return;
     function L(x1, y1, x2, y2, c, m, w) { el('line', {x1: x1, y1: y1, x2: x2, y2: y2, stroke: c, 'stroke-width': w || 6, 'marker-end': 'url(#' + m + ')'}, g); }
     function Wv(x, y1, y2, m) { var d = 'M' + x + ' ' + y1, s = y2 < y1 ? -10 : 10; for (var y = y1; Math.abs(y - y2) > 10; y += 2 * s) d += ' q' + (s < 0 ? 8 : -8) + ' ' + s + ' 0 ' + 2 * s; el('path', {d: d, fill: 'none', stroke: '#D64541', 'stroke-width': 4, 'marker-end': 'url(#' + m + ')'}, g); }
-    L(118, 90, 230, 330, '#F59A3A', 'ho'); L(122, 78, 330, 330, '#F59A3A', 'ho'); L(440, 335, 520, 30, '#F59A3A', 'ho');
+    function Sw(x1, y1, x2, y2) { var L0 = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L0, uy = (y2 - y1) / L0, pts = []; for (var s = 0; s <= L0 - 6; s += 1.5) { var o = 3.5 * Math.sin(s / 8 * 2 * Math.PI); pts.push((x1 + ux * s - uy * o).toFixed(1) + ',' + (y1 + uy * s + ux * o).toFixed(1)); } pts.push(x2 + ',' + y2); el('polyline', {points: pts.join(' '), fill: 'none', stroke: '#F59A3A', 'stroke-width': 3, 'stroke-linejoin': 'round', 'marker-end': 'url(#ho)'}, g); }
+    Sw(118, 90, 230, 330); Sw(122, 78, 330, 330); Sw(440, 335, 520, 30);
     Wv(600, 335, 30, 'hr'); if (eps > 0) { Wv(650, 335, 195, 'hr'); Wv(690, 205, 330, 'hr'); }
   }
   // ---------- Mappe ----------
