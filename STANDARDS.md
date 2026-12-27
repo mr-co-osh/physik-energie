@@ -1,6 +1,6 @@
 # Standards für alle Seiten dieses Repositorys
 
-Stand: 15.11.2026 · gilt dauerhaft für jede bestehende und jede neue Seite.
+Stand: 27.12.2026 · gilt dauerhaft für jede bestehende und jede neue Seite.
 
 **Hintergrund:** Die Seiten sind Unterrichtsmaterial für den Physikunterricht (Sekundarstufe I, Bremen), liegen öffentlich auf GitHub Pages (Konto mr-co-osh) und werden per Link an Schüler:innen weitergegeben.
 
@@ -31,8 +31,14 @@ Stand: 15.11.2026 · gilt dauerhaft für jede bestehende und jede neue Seite.
 - Impressum: Platzhalter vorsehen. Die Angaben liefert die Lehrkraft nach. Nichts erfinden.
 - Schriftlizenzen: aufklappbar im Fuß (Liste der Schriften mit Copyright, vollständiger Text in neuem Tab).
 - Datenschutz, Impressum und Schriftlizenzen als feste Knöpfe nebeneinander; der Text klappt darunter auf, nichts springt.
+- **Einzeiliger Fuß** auf Ein-Bildschirm-Seiten (Spiele, Simulationen, Nachhol-Stationen, siehe Abschnitt 5): Pflichtsatz und die drei Knöpfe in **einer Zeile**, getrennt durch dünne Striche. Der Text öffnet als Fenster in der Bildschirmmitte mit Schließen-Knopf, damit die Seite nicht länger wird. Auf dem Handy darf die Zeile umbrechen.
 
-## 5. Arbeitsweise
+## 5. Ein-Bildschirm-Regel
+- Spiele, Simulationen und Nachhol-Stationen passen auf dem **iPad quer ohne Scrollen** auf einen Bildschirm (geprüft bei 1180 × 740 und 1024 × 690 px sichtbarer Fläche): Bild, Bedienelemente, Kennzahlen und Seitenfuß sind gleichzeitig sichtbar.
+- Umsetzung: Bildhöhe an die Fensterhöhe koppeln (`max-height` mit `100dvh`); viel Inhalt in Schritte oder Schirme aufteilen statt untereinander stapeln.
+- Auf dem Handy hochkant darf gescrollt werden; das Bild bleibt dann oben stehen (sticky), die Bedienelemente laufen darunter.
+
+## 6. Arbeitsweise
 - Vor jeder Änderung den aktuellen Stand holen (`git pull`), nie mit force pushen. Andere Sitzungen ändern dieselben Repositories.
 - Zuerst alle bestehenden Seiten gegen diese Regeln prüfen und eine kurze Liste der Abweichungen vorlegen. Erst nach Okay ändern. Inhaltliche Aufgaben nicht ungefragt umschreiben.
-- Nach jeder Änderung die Seite im Browser laden und prüfen, dass keine Anfrage an einen fremden Server geht.
+- Nach jeder Änderung die Seite im Browser laden und prüfen, dass keine Anfrage an einen fremden Server geht; Ein-Bildschirm-Seiten zusätzlich bei 1180 × 740 und 1024 × 690 px ohne Scrollen.
