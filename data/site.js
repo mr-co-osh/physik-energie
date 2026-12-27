@@ -69,7 +69,8 @@ window.SITE = {
         { typ: 'quiz', titel: 'Faktencheck', kurz: 'Ist die Quelle glaubwürdig?', n: 'beide', href: 'uebung.html#faktencheck' },
         { typ: 'sim', titel: 'Kraftwerke-Labor: Erneuerbare', kurz: 'Energiefluss und Wirkungsgrad', n: 'beide', open: true, href: 'kraftwerke.html#wind' },
         { typ: 'sim', titel: 'Treibhaus-Labor', kurz: 'Rückstrahlung, Treibhauseffekt, ★ Eis schmilzt', n: 'beide', ein: true, open: true, href: 'treibhaus.html#treibhaus' },
-        { typ: 'sim', titel: 'Strommix-Planer Bremen', kurz: 'Mix planen, windstille Winterwoche testen', n: 'beide', open: true, href: 'sim/strommix.html' }
+        { typ: 'sim', titel: 'Strommix-Planer Bremen', kurz: 'Mix planen, windstille Winterwoche testen', n: 'beide', open: true, href: 'sim/strommix.html' },
+        { typ: 'quiz', titel: 'Denk-Comic: E-Auto', kurz: 'Wem stimmst du zu? Elif, Fenja, Noah oder Mats', n: 'basis', ein: true, href: 'denkcomic.html#dc03' }
       ] },
     { id: 'speichern', phase: 4, ds: 'DS 14', titel: 'Speichern',
       text: 'Akku, Pumpspeicher, Wasserstoff – warum wir Energie speichern müssen',
