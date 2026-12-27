@@ -49,14 +49,14 @@
   .dz-steuer > div { display: flex; flex-direction: column; gap: 8px; }
   .dz-uhr { display: flex; align-items: baseline; gap: 8px; margin-left: auto; }
   .dz-zeile { justify-content: space-between; }
-  #st-dosen .schritt p { margin: 0; }
+  #st-dosen .schritt p, #st-wasser .schritt p, #st-lampen .schritt p, #st-laden .schritt p { margin: 0; }
   .dz-uhr b { font: 700 34px var(--f-text); color: var(--ink); font-variant-numeric: tabular-nums; }
   .dz-status { font-weight: 700; color: var(--ink); min-height: 2.6em; margin: 0; }
   .dz-stern { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--green); padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
   .dz-stern h3 { font-size: 17px; }
   .dz-verm .nb { border-color: var(--blue); color: var(--blue); }
   .dz-verm .nb[aria-pressed="true"] { background: var(--blue); color: #fff; }
-  @media (max-height: 720px) and (min-width: 761px) { #st-dosen .panel { padding: 12px 16px; } #st-dosen .schritt p, .dz-stern .note { font-size: 15px; line-height: 1.35; } .dz-status { min-height: 2.2em; font-size: 15px; } .dz-uhr b { font-size: 28px; } .nl-wrap { padding-top: 10px; } }
+  @media (max-height: 720px) and (min-width: 761px) { #st-dosen .panel, #st-wasser .panel, #st-lampen .panel, #st-laden .panel { padding: 12px 16px; } #st-dosen .schritt p, #st-wasser .schritt p, #st-lampen .schritt p, #st-laden .schritt p, .dz-stern .note { font-size: 15px; line-height: 1.35; } .dz-status { min-height: 2.2em; font-size: 15px; } .dz-uhr b { font-size: 28px; } .nl-wrap { padding-top: 10px; } }
   @media (max-width: 760px) { .dz-kopf, .dz-lab { grid-template-columns: minmax(0, 1fr); } .dz-bild { position: sticky; top: 0; z-index: 2; background: var(--surface); padding-bottom: 6px; } .dz-bild svg { max-height: 40vh; min-height: 0; } .dz-bild .note { display: none; } }
   [hidden] { display: none !important; }
 </style>
@@ -174,6 +174,133 @@
       </div>
     </section>
   </div>
+
+  <!-- Station 08A Wasserkocher -->
+  <div id="st-wasser" hidden>
+    <section class="panel dz">
+      <div class="dz-kopf">
+        <div>
+          <p class="note">Station zu Blatt 08A · Phase 2 · DS 8</p>
+          <h2>Wie gut ist ein Wasserkocher?</h2>
+        </div>
+        <p class="blatt">Du arbeitest mit deinem Blatt <b>08A „Wie gut ist ein Wasserkocher?“</b>. Trage alle Werte dort ein. Diese Seite zeigt dir keine Ergebnisse an.</p>
+      </div>
+      <div class="dz-lab">
+        <div class="dz-bild">
+          <svg id="wkSzene" viewBox="0 0 480 400" role="img" aria-label="Wasserkocher am Energiekostenmessgerät, daneben ein Thermometer"></svg>
+          <p class="note">Wasserkocher am Energiekostenmessgerät · Anzeige in W und kWh</p>
+        </div>
+        <div class="dz-steuer">
+          <div id="wkS1">
+            <div class="schritt"><b class="n">1</b><div><p><b>Vermutung:</b> Schreib deine Vermutung auf das Blatt. Wie viel Prozent kommen im Wasser an?</p></div></div>
+            <div class="row"><input type="number" id="wkVerm" min="0" max="100" inputmode="numeric" aria-label="Vermutung in Prozent"><span>%</span><button class="nb" id="wkVermOk">Weiter</button></div>
+            <p class="fehler" id="wkVermErr" aria-live="polite"></p>
+          </div>
+          <div id="wkS2" hidden>
+            <p class="note" id="wkVermTxt"></p>
+            <div class="schritt"><b class="n">2</b><div><p><b>Messen:</b> Wähle die Wassermenge. Lies T₁ am Thermometer ab. Stell das Messgerät auf null und schalte ein. Die Stoppuhr läuft im Zeitraffer.</p></div></div>
+            <div class="row dz-zeile">
+              <div class="wahl dz-verm" id="wkMenge" role="group" aria-label="Wassermenge">
+                <button class="nb" data-m="0.5" aria-pressed="false">500 ml</button><button class="nb" data-m="0.75" aria-pressed="false">750 ml</button><button class="nb" data-m="1" aria-pressed="false">1000 ml</button>
+              </div>
+              <div class="dz-uhr"><span class="note">Stoppuhr</span><b id="wkUhr">0:00</b></div>
+            </div>
+            <p class="dz-status" id="wkStatus" aria-live="polite">Wähle die Wassermenge.</p>
+            <div class="row">
+              <button class="nb voll" id="wkGo" disabled>Anzeige auf null</button>
+              <button class="nb" id="wkNeu">Neu starten</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Station 08B Lampen-Demo -->
+  <div id="st-lampen" hidden>
+    <section class="panel dz">
+      <div class="dz-kopf">
+        <div>
+          <p class="note">Station zu Blatt 08B · Phase 2 · DS 8</p>
+          <h2>Glühlampe und LED im Vergleich</h2>
+        </div>
+        <p class="blatt">Du arbeitest mit deinem Blatt <b>08B „Glühlampe und LED im Vergleich“</b>. Trage deine Beobachtungen dort ein. Diese Seite zeigt dir keine Ergebnisse an.</p>
+      </div>
+      <div class="dz-lab">
+        <div class="dz-bild">
+          <svg id="lpSzene" viewBox="0 0 480 400" role="img" aria-label="Glühlampe und LED-Lampe in zwei Fassungen, jede an einem Energiekostenmessgerät"></svg>
+          <p class="note">Glühlampe 15 W (75 lm) · LED-Lampe 1,5 W (70 lm) · je ein Messgerät</p>
+        </div>
+        <div class="dz-steuer">
+          <div id="lpS1">
+            <div class="schritt"><b class="n">1</b><div><p><b>Schätzen:</b> Wie viel Leistung brauchen die Lampen wirklich? Trag deine Schätzung auf dem Blatt ein und hier.</p></div></div>
+            <div class="row"><span>Glühlampe</span><input type="number" id="lpV1" min="0" step="0.1" inputmode="decimal" aria-label="geschätzte Leistung Glühlampe in Watt"><span>W</span></div>
+            <div class="row"><span>LED-Lampe</span><input type="number" id="lpV2" min="0" step="0.1" inputmode="decimal" aria-label="geschätzte Leistung LED in Watt"><span>W</span><button class="nb" id="lpVermOk">Weiter</button></div>
+            <p class="fehler" id="lpVermErr" aria-live="polite"></p>
+          </div>
+          <div id="lpS2" hidden>
+            <p class="note" id="lpVermTxt"></p>
+            <div class="schritt"><b class="n">2</b><div><p><b>Messen:</b> Schalte die Lampen ein und lies die Leistung an den Messgeräten ab.</p></div></div>
+            <div class="row">
+              <button class="nb" id="lpG" aria-pressed="false">Glühlampe ein</button>
+              <button class="nb" id="lpL" aria-pressed="false">LED ein</button>
+            </div>
+          </div>
+          <div id="lpS3" hidden>
+            <div class="schritt"><b class="n">3</b><div><p><b>Handtest und Blick:</b> Lass beide Lampen 5 Minuten leuchten. Halte dann die Hand mit Abstand über jede Lampe und schau genau hinein.</p></div></div>
+            <div class="row dz-zeile">
+              <button class="nb voll" id="lpWarte">5 Minuten warten</button>
+              <div class="dz-uhr"><span class="note">Uhr</span><b id="lpUhr">0:00</b></div>
+            </div>
+            <div class="row" id="lpTests" hidden>
+              <button class="nb" data-t="hand-g">Hand über Glühlampe</button><button class="nb" data-t="hand-l">Hand über LED</button>
+              <button class="nb" data-t="blick-g">In Glühlampe schauen</button><button class="nb" data-t="blick-l">In LED schauen</button>
+            </div>
+            <p class="dz-status" id="lpStatus" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Station 14B iPad laden -->
+  <div id="st-laden" hidden>
+    <section class="panel dz">
+      <div class="dz-kopf">
+        <div>
+          <p class="note">Station zu Blatt 14B · Phase 4 · DS 14</p>
+          <h2>Wie viel Energie geht beim Laden verloren?</h2>
+        </div>
+        <p class="blatt">Du arbeitest mit deinem Blatt <b>14B „Wie viel Energie geht beim Laden verloren?“</b>. Trage alle Werte dort ein. Diese Seite zeigt dir keine Ergebnisse an.</p>
+      </div>
+      <div class="dz-lab">
+        <div class="dz-bild">
+          <svg id="ldSzene" viewBox="0 0 480 400" role="img" aria-label="iPad mit Akkuanzeige, das Netzteil steckt im Energiekostenmessgerät"></svg>
+          <p class="note">iPad 10. Generation · Akkukapazität 28,6 Wh · Messgerät zeigt kWh</p>
+        </div>
+        <div class="dz-steuer">
+          <div id="ldS1">
+            <div class="schritt"><b class="n">1</b><div><p><b>Vermutung:</b> Schreib deine Vermutung auf das Blatt. Wie viel Prozent der Energie kommen im Akku an?</p></div></div>
+            <div class="row"><input type="number" id="ldVerm" min="0" max="100" inputmode="numeric" aria-label="Vermutung in Prozent"><span>%</span><button class="nb" id="ldVermOk">Weiter</button></div>
+            <p class="fehler" id="ldVermErr" aria-live="polite"></p>
+          </div>
+          <div id="ldS2" hidden>
+            <p class="note" id="ldVermTxt"></p>
+            <div class="schritt"><b class="n">2</b><div><p><b>Messen:</b> Lies den Akkustand ab. Stell das Messgerät auf null und lade 35 Minuten. Die Uhr läuft im Zeitraffer.</p></div></div>
+            <div class="row dz-zeile">
+              <button class="nb" id="ldFuehl" hidden>Am Netzteil fühlen</button>
+              <div class="dz-uhr"><span class="note">Ladezeit</span><b id="ldUhr">0 min</b></div>
+            </div>
+            <p class="dz-status" id="ldStatus" aria-live="polite">Lies den Akkustand vorher ab.</p>
+            <div class="row">
+              <button class="nb voll" id="ldGo">Anzeige auf null</button>
+              <button class="nb" id="ldNeu">Neu starten</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
 </main>
 <script src="data/codes.js"></script>
 <script>
@@ -186,7 +313,7 @@
     h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
     return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
   }
-  var STATIONEN = { flummi: { h: '1xby6yvj5t6', name: 'Der springende Flummi (03A)' }, dosen: { h: '17zwmzjt3be', name: 'Dosen im Lampenlicht (10B)' } };
+  var STATIONEN = { flummi: { h: '1xby6yvj5t6', name: 'Der springende Flummi (03A)' }, dosen: { h: '17zwmzjt3be', name: 'Dosen im Lampenlicht (10B)' }, wasser: { h: '10d8aerf0fb', name: 'Wasserkocher (08A)' }, lampen: { h: '8xb8b3hthw', name: 'Glühlampe und LED (08B)' }, laden: { h: '80k3vb9as6', name: 'iPad laden (14B)' } };
   function ses(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
   var $ = function (id) { return document.getElementById(id); };
 
@@ -195,6 +322,9 @@
     Object.keys(STATIONEN).forEach(function (s) { $('st-' + s).hidden = s !== id; });
     if (id === 'flummi') Flummi.start();
     if (id === 'dosen') Dosen.start();
+    if (id === 'wasser') Wasser.start();
+    if (id === 'lampen') Lampen.start();
+    if (id === 'laden') Laden.start();
     window.scrollTo(0, 0);
   }
   function zeigeListe() {
@@ -399,6 +529,244 @@
       gruppe('#st-dosen .versuche', function (b) { versuch = +b.dataset.v; neu(); });
       gruppe('#dzLampe', function (b) { lampe = b.dataset.w; $('dzLampeTxt').textContent = lampe === 'led' ? 'LED-Lampe, so hell wie die Glühlampe · alle Dosen gleich weit von der Lampe' : 'Backofenlampe (Glühlampe) 40 W · alle Dosen gleich weit von der Lampe'; neu(); });
       $('dzGo').onclick = weiter; $('dzNeu').onclick = neu;
+    }
+    return { start: start };
+  })();
+  /* ---------------- Gemeinsame Zeichenteile (08A, 08B, 14B) ---------------- */
+  var ZF = 'font-family="Carlito,Calibri,sans-serif"', MONO = 'font-family="\'Courier New\',monospace"';
+  function komma(x, n) { return x.toFixed(n).replace('.', ','); }
+  function wahlGruppe(sel, fn) {
+    Array.prototype.forEach.call(document.querySelectorAll(sel + ' button'), function (b) {
+      b.onclick = function () { Array.prototype.forEach.call(document.querySelectorAll(sel + ' button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); }); fn(b); };
+    });
+  }
+  function steckdose(x, y) {
+    return '<rect x="' + x + '" y="' + (y - 34) + '" width="44" height="68" rx="8" fill="#F4F4F2" stroke="#6B7680" stroke-width="2"/>' +
+      '<circle cx="' + (x + 22) + '" cy="' + y + '" r="13" fill="#E3E3E0" stroke="#6B7680" stroke-width="1.5"/>' +
+      '<circle cx="' + (x + 17) + '" cy="' + y + '" r="2.2" fill="#555"/><circle cx="' + (x + 27) + '" cy="' + y + '" r="2.2" fill="#555"/>';
+  }
+  /* Energiekostenmessgerät (hochkant, wie im Unterricht): oben die Anzeige (zwei Zeilen), drei Tasten, unten die Steckdose.
+     Mitte der Steckdose: (x + 60, y + 150). Das Gerät steckt in der Wandsteckdose dahinter. */
+  function messgeraet(x, y, z1, z2, ohneText) {
+    var cx = x + 60;
+    return '<rect x="' + (x + 6) + '" y="' + (y - 8) + '" width="108" height="212" rx="10" fill="#E4E6E3" stroke="#9AA4AD" stroke-width="1.5"/>' +
+      '<rect x="' + x + '" y="' + y + '" width="120" height="196" rx="16" fill="#F7F8F7" stroke="#6B7680" stroke-width="2"/>' +
+      '<rect x="' + (x + 12) + '" y="' + (y + 14) + '" width="96" height="52" rx="4" fill="#C9D7B8" stroke="#7D8C6E" stroke-width="1"/>' +
+      '<text x="' + (x + 102) + '" y="' + (y + 36) + '" text-anchor="end" ' + MONO + ' font-size="16" font-weight="700" fill="#1D2A18">' + z1 + '</text>' +
+      '<text x="' + (x + 102) + '" y="' + (y + (ohneText ? 52 : 58)) + '" text-anchor="end" ' + MONO + ' font-size="' + (ohneText ? 23 : 16) + '" font-weight="700" fill="#1D2A18">' + (z2 || '') + '</text>' +
+      '<rect x="' + (x + 14) + '" y="' + (y + 80) + '" width="22" height="10" rx="2" fill="#B4B8B6"/><circle cx="' + cx + '" cy="' + (y + 85) + '" r="9" fill="#B4B8B6"/><rect x="' + (x + 84) + '" y="' + (y + 80) + '" width="22" height="10" rx="2" fill="#B4B8B6"/>' +
+      '<circle cx="' + cx + '" cy="' + (y + 150) + '" r="34" fill="#EEF0EE" stroke="#9AA4AD" stroke-width="2"/>' +
+      '<rect x="' + (cx - 4) + '" y="' + (y + 116) + '" width="8" height="7" fill="#6B7680"/><rect x="' + (cx - 4) + '" y="' + (y + 177) + '" width="8" height="7" fill="#6B7680"/>' +
+      (ohneText ? '' : '<text x="' + cx + '" y="' + (y - 14) + '" text-anchor="middle" ' + ZF + ' font-size="12" fill="#10324D">Energiekostenmessgerät</text>');
+  }
+  /* Stecker in der Steckdose des Messgeräts (von vorn), Kabel geht nach unten weg */
+  function stecker(cx, cy) { return '<circle cx="' + cx + '" cy="' + cy + '" r="27" fill="#3A4148" stroke="#1F2428" stroke-width="2"/><circle cx="' + cx + '" cy="' + cy + '" r="17" fill="#4A535B"/>'; }
+  function tisch(y) { return '<rect x="0" y="' + y + '" width="480" height="14" fill="#C9A77C" stroke="#8B6B44" stroke-width="1.5"/><rect x="0" y="' + (y + 14) + '" width="480" height="' + (400 - y - 14) + '" fill="#E8DCCB"/>'; }
+
+  /* ---------------- Station Wasserkocher (08A) ----------------
+     Richtwerte nach dem Klassenbeispiel der Handreichung (1000 ml, P ≈ 2000 W, t ≈ 190 s, 0,102 kWh).
+     Wirkungsgrad wächst mit der Wassermenge (Kocher und Luft nehmen jedes Mal ähnlich viel auf). */
+  var Wasser = (function () {
+    var ETA = { '0.5': 0.81, '0.75': 0.86, '1': 0.89 }, C = 4190, S_PRO_TICK = 1, TICK = 100;
+    var m = null, phase = 'leer', T1 = 0, P0 = 2000, eta = 0.88, t = 0, tEnde = 0, alt = 0, timer = null, gestartet = false, dampf = 0;
+    function zeichne() {
+      var s = tisch(330), voll = m ? (m / 1.2) : 0, an = phase === 'heizen';
+      // Steckdose und Messgerät
+      var P = an ? Math.round(P0 + (Math.random() - 0.5) * 16) : 0;
+      var E = phase === 'leer' || phase === 'bereit' ? alt : (P0 * t) / 3.6e6;
+      s += messgeraet(310, 50, (phase === 'leer' || phase === 'bereit' ? '0' : String(P)) + ' W', komma(Math.floor(E * 1000 + 1e-9) / 1000, 3) + ' kWh');
+      // Kabel Kocher → Stecker im Messgerät
+      s += '<path d="M200 322 C 260 322, 370 320, 370 224" fill="none" stroke="#333" stroke-width="4"/>' + stecker(370, 200);
+      // Sockel und Kocher
+      s += '<rect x="66" y="312" width="150" height="18" rx="6" fill="#3E464E" stroke="#22282D" stroke-width="2"/>';
+      s += '<circle cx="200" cy="321" r="4" fill="' + (an ? '#FF5A3C' : '#555') + '"/>';
+      s += '<path d="M80 312 L92 150 Q141 136 190 150 L202 312 Z" fill="#E9EDF0" stroke="#4A545D" stroke-width="2.5"/>';
+      // Sichtfenster mit Wasserstand
+      var fy = 296 - voll * 120;
+      s += '<rect x="112" y="166" width="22" height="130" rx="8" fill="#F8FBFD" stroke="#7A8791" stroke-width="1.5"/>';
+      if (m) s += '<rect x="113" y="' + fy + '" width="20" height="' + (296 - fy) + '" rx="7" fill="' + (an || phase === 'aus' ? '#7FB5E8' : '#A9CFF2') + '"/>';
+      [0.5, 1].forEach(function (l) { var yy = 296 - l / 1.2 * 120; s += '<line x1="134" y1="' + yy + '" x2="140" y2="' + yy + '" stroke="#4A545D" stroke-width="1.5"/>'; });
+      s += '<text x="144" y="' + (296 - 0.5 / 1.2 * 120 + 4) + '" ' + ZF + ' font-size="10" fill="#33475B">0,5 L</text><text x="144" y="' + (296 - 1 / 1.2 * 120 + 4) + '" ' + ZF + ' font-size="10" fill="#33475B">1 L</text>';
+      // Griff, Deckel, Schalter
+      s += '<path d="M190 160 Q238 168 230 232 Q224 280 200 290" fill="none" stroke="#4A545D" stroke-width="12" stroke-linecap="round"/>';
+      s += '<path d="M90 150 Q141 128 192 150" fill="#D5DBE0" stroke="#4A545D" stroke-width="2.5"/>';
+      s += '<rect x="196" y="276" width="18" height="10" rx="3" fill="' + (an ? '#FF7A4C' : '#9AA4AD') + '"/>';
+      // Thermometer im Wasser (nur vor dem Einschalten)
+      if (phase === 'bereit' || phase === 'null') {
+        s += '<line x1="150" y1="60" x2="150" y2="270" stroke="#6B7680" stroke-width="4"/>';
+        s += '<rect x="110" y="20" width="82" height="44" rx="7" fill="#F2F4F5" stroke="#4A545D" stroke-width="2"/><rect x="117" y="26" width="68" height="30" rx="3" fill="#C9D7B8"/>';
+        s += '<text x="172" y="48" text-anchor="end" ' + MONO + ' font-size="19" font-weight="700" fill="#1D2A18">' + komma(T1 + (Math.random() - 0.5) * 0.06, 1) + '</text><text x="182" y="47" text-anchor="end" ' + ZF + ' font-size="10" fill="#1D2A18">°C</text>';
+      }
+      // Dampf kurz vor und nach dem Kochen
+      if ((an && t > tEnde * 0.8) || dampf > 0) {
+        for (var k = 0; k < 3; k++) { var x0 = 120 + k * 22, o = (Date.now() / 120 + k * 7) % 14; s += '<path d="M' + x0 + ' ' + (130 - o) + ' q8 -10 0 -20 q-8 -10 0 -20" fill="none" stroke="#B8C4CE" stroke-width="3" stroke-linecap="round" opacity=".8"/>'; }
+      }
+      $('wkSzene').innerHTML = s;
+      var sek = Math.floor(t + 1e-6); $('wkUhr').textContent = Math.floor(sek / 60) + ':' + (sek % 60 < 10 ? '0' : '') + (sek % 60);
+    }
+    function status(x) { $('wkStatus').textContent = x; }
+    function knopf(txt, ok) { var b = $('wkGo'); b.textContent = txt; b.disabled = !ok; b.className = ok ? 'nb voll' : 'nb'; }
+    function stopp() { if (timer) { clearInterval(timer); timer = null; } }
+    function bereit() {
+      stopp(); phase = 'bereit'; t = 0; dampf = 0;
+      T1 = 14 + Math.random() * 6; P0 = 1985 + Math.random() * 45; eta = ETA[String(m)] + (Math.random() - 0.5) * 0.03;
+      alt = 0.1 + Math.random() * 0.4;
+      tEnde = C * m * (100 - T1) / (eta * P0);
+      status('Lies die Anfangstemperatur T₁ ab. Das Messgerät zeigt noch den Wert von vorher.'); knopf('Anzeige auf null', true); zeichne();
+    }
+    function weiter() {
+      if (phase === 'bereit') { phase = 'null'; status('Die Anzeige steht auf null. Nimm das Thermometer heraus, schließ den Deckel und schalte ein.'); knopf('Einschalten', true); zeichne(); return; }
+      if (phase === 'null') {
+        phase = 'heizen'; knopf('heizt …', false); status('Der Wasserkocher heizt. Lies die Leistung P am Messgerät ab.');
+        timer = setInterval(function () {
+          t = Math.min(tEnde, t + S_PRO_TICK);
+          if (t >= tEnde) {
+            stopp(); t = tEnde; phase = 'aus'; dampf = 1; zeichne();
+            status('Das Wasser kocht, der Wasserkocher hat abgeschaltet. Lies die Zeit t und die Energie in kWh ab. T₂ = 100 °C.'); knopf('fertig', false);
+            setTimeout(function () { dampf = 0; if (phase === 'aus') zeichne(); }, 2500); return;
+          }
+          zeichne();
+        }, TICK);
+      }
+    }
+    function start() {
+      if (gestartet) return; gestartet = true; zeichne();
+      $('wkVermOk').onclick = function () { var v = parseFloat(String($('wkVerm').value).replace(',', '.')); if (!(v >= 0 && v <= 100)) { $('wkVermErr').textContent = 'Gib eine Zahl zwischen 0 und 100 ein.'; return; } $('wkVermErr').textContent = ''; $('wkS1').hidden = true; $('wkVermTxt').textContent = 'Deine Vermutung: ' + v + ' % kommen im Wasser an.'; $('wkS2').hidden = false; };
+      wahlGruppe('#wkMenge', function (b) { m = +b.dataset.m; bereit(); });
+      $('wkGo').onclick = weiter;
+      $('wkNeu').onclick = function () { if (m) bereit(); else { stopp(); phase = 'leer'; t = 0; zeichne(); } };
+    }
+    return { start: start };
+  })();
+
+  /* ---------------- Station Lampen-Demo (08B) ----------------
+     Messwerte wie bei der Demo im Unterricht: Glühlampe 15,8 W, LED 0,9 W (Messgerät). */
+  var Lampen = (function () {
+    var PG = 15.6 + Math.random() * 0.4, PL = 0.8 + Math.random() * 0.2, an = { g: false, l: false }, warm = 0, timer = null, gestartet = false, zeige = null;
+    function lampe(x, typ, ein) {
+      var s = '';
+      if (ein) s += '<circle cx="' + x + '" cy="150" r="' + (typ === 'g' ? 78 : 74) + '" fill="url(#lpGlow)"/>';
+      s += '<rect x="' + (x - 26) + '" y="228" width="52" height="50" rx="5" fill="#2F363C" stroke="#1B2025" stroke-width="2"/>';
+      s += '<rect x="' + (x - 34) + '" y="278" width="68" height="52" rx="8" fill="#3E464E" stroke="#22282D" stroke-width="2"/>';
+      s += '<path d="M' + (x - 14) + ' 228 L' + (x - 14) + ' 212 L' + (x + 14) + ' 212 L' + (x + 14) + ' 228 Z" fill="#B8BEC4" stroke="#6B7680" stroke-width="1.5"/>';
+      s += '<path d="M' + (x - 14) + ' 212 C' + (x - 44) + ' 196 ' + (x - 46) + ' 120 ' + x + ' 104 C' + (x + 46) + ' 120 ' + (x + 44) + ' 196 ' + (x + 14) + ' 212 Z" fill="' + (ein ? (typ === 'g' ? '#FFF3C4' : '#FFFBEA') : '#F4F7F9') + '" fill-opacity="' + (typ === 'g' ? '.85' : '.95') + '" stroke="#7A8791" stroke-width="2"/>';
+      if (typ === 'g') {
+        s += '<line x1="' + (x - 6) + '" y1="210" x2="' + (x - 10) + '" y2="160" stroke="#8C7B5A" stroke-width="1.5"/><line x1="' + (x + 6) + '" y1="210" x2="' + (x + 10) + '" y2="160" stroke="#8C7B5A" stroke-width="1.5"/>';
+        s += '<path d="M' + (x - 10) + ' 160 q3 -6 6 0 q3 6 6 0 q3 -6 6 0 q3 6 2 0" fill="none" stroke="' + (ein ? '#FF9A1F' : '#8C7B5A') + '" stroke-width="' + (ein ? 2.6 : 1.6) + '"/>';
+      } else {
+        s += '<rect x="' + (x - 7) + '" y="140" width="14" height="70" rx="2" fill="#E6E9EC" stroke="#9AA4AD" stroke-width="1"/>';
+        for (var k = 0; k < 4; k++) s += '<rect x="' + (x - 3) + '" y="' + (146 + k * 16) + '" width="6" height="6" fill="' + (ein ? '#FFE680' : '#F1E7B5') + '" stroke="#C9B35A" stroke-width=".8"/>';
+      }
+      return s;
+    }
+    function hand(x) { return '<path d="M' + (x - 34) + ' 74 q4 -22 18 -24 l2 -18 q2 -8 8 0 l1 14 l2 -20 q3 -8 8 0 l0 20 l3 -16 q3 -7 8 0 l-1 20 l4 -10 q5 -5 7 2 q-2 16 -10 28 q-10 12 -30 10 q-16 -2 -17 -6 z" fill="#F1C9A5" stroke="#8A5A3B" stroke-width="1.8"/>'; }
+    function lupe(typ) {
+      var s = '<circle cx="240" cy="62" r="52" fill="#1E2328" stroke="#4A545D" stroke-width="4"/>';
+      if (!an[typ]) return s + '<text x="240" y="66" text-anchor="middle" ' + ZF + ' font-size="13" fill="#ccc">Lampe aus</text>';
+      if (typ === 'g') { s += '<circle cx="240" cy="62" r="40" fill="#FFB347" opacity=".35"/><path d="M206 64 q5 -12 10 0 q5 12 10 0 q5 -12 10 0 q5 12 10 0 q5 -12 10 0 q5 12 10 0 q5 -12 5 0" fill="none" stroke="#FFF6C8" stroke-width="4"/><path d="M206 64 q5 -12 10 0 q5 12 10 0 q5 -12 10 0 q5 12 10 0 q5 -12 10 0 q5 12 10 0 q5 -12 5 0" fill="none" stroke="#FFB020" stroke-width="1.5"/>'; }
+      else { for (var k = 0; k < 4; k++) s += '<rect x="' + (214 + k * 15) + '" y="56" width="9" height="9" fill="#FFF8D8"/><circle cx="' + (218.5 + k * 15) + '" cy="60.5" r="9" fill="#FFF3B0" opacity=".35"/>'; }
+      return s;
+    }
+    function zeichne() {
+      var s = '<defs><radialGradient id="lpGlow"><stop offset="0" stop-color="#FFE27A" stop-opacity=".8"/><stop offset=".5" stop-color="#FFD24A" stop-opacity=".3"/><stop offset="1" stop-color="#FFD24A" stop-opacity="0"/></radialGradient></defs>';
+      s += tisch(330);
+      s += lampe(120, 'g', an.g) + lampe(360, 'l', an.l);
+      s += '<text x="120" y="356" text-anchor="middle" ' + ZF + ' font-size="14" font-weight="700" fill="#10324D">Glühlampe</text><text x="360" y="356" text-anchor="middle" ' + ZF + ' font-size="14" font-weight="700" fill="#10324D">LED-Lampe</text>';
+      // Messgeräte (wie im Unterricht, verkleinert), die Lampen stecken unten im Messgerät
+      [['g', 168, 154], ['l', 246, 326]].forEach(function (z) {
+        var x = z[1], P = an[z[0]] ? (z[0] === 'g' ? PG : PL) + (Math.random() - 0.5) * (z[0] === 'g' ? 0.1 : 0.04) : 0;
+        s += '<g transform="translate(' + x + ' 188) scale(.55)">' + messgeraet(0, 0, '', komma(P, 1) + ' W', true) + '</g>';
+        var sx = x + 33, sy = 188 + 82.5;
+        s += '<path d="M' + z[2] + ' 312 C ' + (z[2] + (z[0] === 'g' ? 20 : -20)) + ' 312, ' + sx + ' 318, ' + sx + ' ' + (sy + 12) + '" stroke="#333" stroke-width="3" fill="none"/>';
+        s += '<circle cx="' + sx + '" cy="' + sy + '" r="15" fill="#3A4148" stroke="#1F2428" stroke-width="1.5"/><circle cx="' + sx + '" cy="' + sy + '" r="9" fill="#4A535B"/>';
+      });
+      s += '<text x="240" y="374" text-anchor="middle" ' + ZF + ' font-size="12" fill="#10324D">Energiekostenmessgeräte</text>';
+      if (zeige === 'hand-g') s += hand(120); if (zeige === 'hand-l') s += hand(360);
+      if (zeige === 'blick-g') s += lupe('g'); if (zeige === 'blick-l') s += lupe('l');
+      $('lpSzene').innerHTML = s;
+      var mn = Math.floor(warm + 1e-6), sk = Math.round((warm - mn) * 60); $('lpUhr').textContent = mn + ':' + (sk < 10 ? '0' : '') + sk;
+    }
+    var TEXT = {
+      'hand-g': 'Hand über der Glühlampe: Schon mit einigen Zentimetern Abstand spürst du deutlich Wärme. Hältst du die Hand länger hin, wird es unangenehm.',
+      'hand-l': 'Hand über der LED-Lampe: Du spürst fast nichts, höchstens ganz wenig Wärme direkt über dem Glas.',
+      'blick-g': 'Blick in die Glühlampe: Ein dünner, gewendelter Draht leuchtet sehr hell.',
+      'blick-l': 'Blick in die LED-Lampe: Du siehst mehrere kleine, helle Leuchtpunkte.' };
+    function schalte(k) {
+      an[k] = !an[k]; var b = $(k === 'g' ? 'lpG' : 'lpL'); b.setAttribute('aria-pressed', String(an[k])); b.textContent = (k === 'g' ? 'Glühlampe ' : 'LED ') + (an[k] ? 'aus' : 'ein');
+      if (!an[k]) { warm = 0; $('lpTests').hidden = true; $('lpStatus').textContent = ''; zeige = null; }
+      if (an.g && an.l) $('lpS3').hidden = false;
+      zeichne();
+    }
+    function start() {
+      if (gestartet) return; gestartet = true; zeichne();
+      setInterval(function () { if (an.g || an.l) zeichne(); }, 600);
+      $('lpVermOk').onclick = function () {
+        var a = parseFloat(String($('lpV1').value).replace(',', '.')), b = parseFloat(String($('lpV2').value).replace(',', '.'));
+        if (!(a >= 0) || !(b >= 0)) { $('lpVermErr').textContent = 'Schätze für beide Lampen eine Leistung in Watt.'; return; }
+        $('lpVermErr').textContent = ''; $('lpS1').hidden = true; $('lpVermTxt').textContent = 'Deine Schätzung: Glühlampe ' + String(a).replace('.', ',') + ' W, LED ' + String(b).replace('.', ',') + ' W'; $('lpS2').hidden = false;
+      };
+      $('lpG').onclick = function () { schalte('g'); }; $('lpL').onclick = function () { schalte('l'); };
+      $('lpWarte').onclick = function () {
+        if (!(an.g && an.l)) { $('lpStatus').textContent = 'Schalte zuerst beide Lampen ein.'; return; }
+        if (timer) return; warm = 0; $('lpWarte').disabled = true; $('lpStatus').textContent = 'Die Lampen leuchten … (Zeitraffer)';
+        timer = setInterval(function () {
+          warm = Math.min(5, warm + 0.1); zeichne();
+          if (warm >= 5) { clearInterval(timer); timer = null; $('lpWarte').disabled = false; $('lpTests').hidden = false; $('lpStatus').textContent = '5 Minuten sind um. Mach jetzt den Handtest und schau in die Lampen.'; }
+        }, 100);
+      };
+      Array.prototype.forEach.call(document.querySelectorAll('#lpTests button'), function (b) {
+        b.onclick = function () { var k = b.dataset.t.slice(-1); if (!an[k] || warm < 5) { $('lpStatus').textContent = 'Die Lampe muss 5 Minuten leuchten.'; return; } zeige = b.dataset.t; $('lpStatus').textContent = TEXT[zeige]; zeichne(); };
+      });
+    }
+    return { start: start };
+  })();
+
+  /* ---------------- Station iPad laden (14B) ----------------
+     Netzteil 20 W, am Messgerät etwa 18–19 W; 75–85 % kommen im Akku an (Richtwerte). */
+  var Laden = (function () {
+    var CAP = 28.6, MIN_PRO_TICK = 0.2, TICK = 100;
+    var phase = 'start', s0 = 30, P = 18.5, eta = 0.8, t = 0, alt = 0, timer = null, gestartet = false;
+    function akku() { return Math.min(100, Math.floor(s0 + eta * P * t / 60 / CAP * 100 + 1e-9)); }
+    function zeichne() {
+      var s = tisch(330), lad = phase === 'laden', E = phase === 'start' ? alt : P * t / 60 / 1000, pr = akku();
+      // iPad (quer)
+      s += '<rect x="24" y="150" width="232" height="164" rx="14" fill="#2B3036" stroke="#15191D" stroke-width="2"/><rect x="36" y="162" width="208" height="140" rx="4" fill="#101418"/>';
+      s += '<rect x="96" y="208" width="78" height="38" rx="6" fill="none" stroke="#E8EEF2" stroke-width="3"/><rect x="175" y="219" width="6" height="16" rx="2" fill="#E8EEF2"/>';
+      s += '<rect x="100" y="212" width="' + (70 * pr / 100) + '" height="30" rx="3" fill="' + (pr < 20 ? '#E0605B' : '#5BC46A') + '"/>';
+      if (lad) s += '<path d="M138 214 l-10 14 h8 l-4 12 l12 -16 h-8 z" fill="#FFFFFF" stroke="#2B3036" stroke-width="1"/>';
+      s += '<text x="140" y="276" text-anchor="middle" ' + ZF + ' font-size="24" font-weight="700" fill="#E8EEF2">' + pr + ' %</text>';
+      s += '<rect x="256" y="226" width="10" height="12" fill="#888"/>';
+      // Kabel zum Netzteil, Netzteil im Messgerät, Messgerät in der Steckdose
+      s += messgeraet(310, 50, '', komma(Math.floor(E * 1000 + 1e-9) / 1000, 3) + ' kWh');
+      s += '<rect x="346" y="176" width="48" height="60" rx="8" fill="#FBFBFB" stroke="#8E99A4" stroke-width="2"/><text x="370" y="210" text-anchor="middle" ' + ZF + ' font-size="10" fill="#6B7680">20 W</text>';
+      s += '<path d="M266 232 C 300 232, 310 300, 330 300 C 370 300, 370 262, 370 236" fill="none" stroke="#F4F4F4" stroke-width="5"/><path d="M266 232 C 300 232, 310 300, 330 300 C 370 300, 370 262, 370 236" fill="none" stroke="#9AA4AD" stroke-width="1" />';
+      s += '<text x="140" y="140" text-anchor="middle" ' + ZF + ' font-size="13" font-weight="700" fill="#10324D">iPad · Akku 28,6 Wh</text>';
+      $('ldSzene').innerHTML = s;
+      $('ldUhr').textContent = Math.round(t) + ' min';
+    }
+    function status(x) { $('ldStatus').textContent = x; }
+    function knopf(txt, ok) { var b = $('ldGo'); b.textContent = txt; b.disabled = !ok; b.className = ok ? 'nb voll' : 'nb'; }
+    function neu() {
+      if (timer) { clearInterval(timer); timer = null; }
+      phase = 'start'; t = 0; s0 = 20 + Math.floor(Math.random() * 21); P = 17.8 + Math.random() * 1.6; eta = 0.75 + Math.random() * 0.1; alt = 0.05 + Math.random() * 0.3;
+      $('ldFuehl').hidden = true; status('Lies den Akkustand vorher ab. Das Messgerät zeigt noch den Wert von vorher.'); knopf('Anzeige auf null', true); zeichne();
+    }
+    function weiter() {
+      if (phase === 'start') { phase = 'null'; status('Die Anzeige steht auf null. Steck das Netzteil ein und starte das Laden. Benutze das iPad währenddessen nicht.'); knopf('Laden starten', true); zeichne(); return; }
+      if (phase === 'null') {
+        phase = 'laden'; knopf('lädt …', false); status('Das iPad lädt (Zeitraffer bis 35 min).');
+        timer = setInterval(function () {
+          t = Math.min(35, t + MIN_PRO_TICK); zeichne();
+          if (t >= 35) { clearInterval(timer); timer = null; phase = 'fertig'; zeichne(); knopf('fertig', false); $('ldFuehl').hidden = false;
+            status('35 Minuten sind um. Lies den Akkustand nachher und die Energie am Messgerät ab.'); }
+        }, TICK);
+      }
+    }
+    function start() {
+      if (gestartet) return; gestartet = true; neu();
+      $('ldVermOk').onclick = function () { var v = parseFloat(String($('ldVerm').value).replace(',', '.')); if (!(v >= 0 && v <= 100)) { $('ldVermErr').textContent = 'Gib eine Zahl zwischen 0 und 100 ein.'; return; } $('ldVermErr').textContent = ''; $('ldS1').hidden = true; $('ldVermTxt').textContent = 'Deine Vermutung: ' + v + ' % kommen im Akku an.'; $('ldS2').hidden = false; };
+      $('ldGo').onclick = weiter; $('ldNeu').onclick = neu;
+      $('ldFuehl').onclick = function () { status('Vorsichtig am Netzteil gefühlt: Es ist deutlich warm. Das Kabel ist kaum warm.'); };
     }
     return { start: start };
   })();
