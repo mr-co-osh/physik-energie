@@ -75,6 +75,7 @@ window.SITE = {
     { id: 'speichern', phase: 4, ds: 'DS 14', titel: 'Speichern',
       text: 'Akku, Pumpspeicher, Wasserstoff – warum wir Energie speichern müssen',
       items: [
+        { typ: 'quiz', titel: 'Denk-Comic: Akku laden', kurz: 'Wem stimmst du zu? Elif, Fenja, Noah oder Mats', n: 'basis', ein: true, href: 'denkcomic.html#dc04' },
         { typ: 'zuordnen', titel: 'Speicher vergleichen', kurz: 'Was speichert welche Energieform?', n: 'basis', ein: true, href: 'uebung.html#speicher' },
         { typ: 'rechnen', titel: 'Rechentrainer Pumpspeicher', kurz: 'Wassermenge und Verluste', n: 'stern', href: 'formel-trainer.html#speichern' },
         { typ: 'sim', titel: 'Kraftwerke-Labor: Pumpspeicher', kurz: 'Speichern und Erzeugen', n: 'beide', open: true, href: 'kraftwerke.html#pumpspeicher' },
