@@ -40,6 +40,24 @@
   .zu { text-align: center; padding: 28px 18px; }
   .zu .schloss { font-size: 40px; color: var(--blue); }
   .blatt { background: var(--sky); border-radius: 10px; padding: 10px 12px; color: var(--ink); }
+  .dz { gap: 10px; }
+  .dz-kopf { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 18px; align-items: center; }
+  .dz-kopf .blatt { font-size: 15px; }
+  .dz-lab { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .dz-bild svg { width: 100%; max-height: calc(100dvh - 250px); min-height: 240px; display: block; background: var(--sky); border-radius: 12px; }
+  .dz-steuer { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .dz-steuer > div { display: flex; flex-direction: column; gap: 8px; }
+  .dz-uhr { display: flex; align-items: baseline; gap: 8px; margin-left: auto; }
+  .dz-zeile { justify-content: space-between; }
+  #st-dosen .schritt p { margin: 0; }
+  .dz-uhr b { font: 700 34px var(--f-text); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .dz-status { font-weight: 700; color: var(--ink); min-height: 2.6em; margin: 0; }
+  .dz-stern { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--green); padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .dz-stern h3 { font-size: 17px; }
+  .dz-verm .nb { border-color: var(--blue); color: var(--blue); }
+  .dz-verm .nb[aria-pressed="true"] { background: var(--blue); color: #fff; }
+  @media (max-height: 720px) and (min-width: 761px) { #st-dosen .panel { padding: 12px 16px; } #st-dosen .schritt p, .dz-stern .note { font-size: 15px; line-height: 1.35; } .dz-status { min-height: 2.2em; font-size: 15px; } .dz-uhr b { font-size: 28px; } .nl-wrap { padding-top: 10px; } }
+  @media (max-width: 760px) { .dz-kopf, .dz-lab { grid-template-columns: minmax(0, 1fr); } .dz-bild { position: sticky; top: 0; z-index: 2; background: var(--surface); padding-bottom: 6px; } .dz-bild svg { max-height: 40vh; min-height: 0; } .dz-bild .note { display: none; } }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -110,6 +128,52 @@
       <div><p class="note">Ball</p><div class="wahl" id="wBall"><button class="nb" data-w="flummi" aria-pressed="true">Flummi</button><button class="nb" data-w="tennis" aria-pressed="false">Tennisball</button></div></div>
     </section>
   </div>
+
+  <!-- Station 10B Dosen im Lampenlicht -->
+  <div id="st-dosen" hidden>
+    <section class="panel dz">
+      <div class="dz-kopf">
+        <div>
+          <p class="note">Station zu Blatt 10B · Phase 3 · DS 10</p>
+          <h2>Dosen im Lampenlicht</h2>
+        </div>
+        <p class="blatt">Du arbeitest mit deinem Blatt <b>10B „Warum ist Schnee so wichtig fürs Klima?“</b>. Trage alle Werte dort ein. Diese Seite zeigt dir keine Ergebnisse an.</p>
+      </div>
+      <div class="dz-lab">
+        <div class="dz-bild">
+          <svg id="dzSzene" viewBox="0 0 480 400" role="img" aria-label="Drei Dosen von oben um eine Lampe, jede mit einer Thermometer-Anzeige"></svg>
+          <p class="note" id="dzLampeTxt">Backofenlampe (Glühlampe) 40 W · alle Dosen gleich weit von der Lampe</p>
+        </div>
+        <div class="dz-steuer">
+          <div id="dzS1">
+            <div class="schritt"><b class="n">1</b><div><p><b>Vermutung:</b> Welche Dose erwärmt sich am stärksten? Kreuze auf dem Blatt an und tippe hier.</p></div></div>
+            <div class="wahl dz-verm" id="dzVerm" role="group" aria-label="Vermutung">
+              <button class="nb" data-w="schwarz" aria-pressed="false">schwarz</button><button class="nb" data-w="weiß" aria-pressed="false">weiß</button><button class="nb" data-w="Alufolie" aria-pressed="false">Alufolie</button>
+            </div>
+          </div>
+          <div id="dzS2" hidden>
+            <div class="schritt"><b class="n">2</b><div><p><b>Messen:</b> Häng die Fühler ein und lies nach 2 min die Starttemperaturen ab (0 min). Dann schalte die Lampe ein: Die Uhr läuft im Zeitraffer und hält bei 2, 4, 6, 8 und 10 min.</p></div></div>
+            <div class="row dz-zeile">
+              <div class="versuche" role="group" aria-label="Versuch wählen">
+                <button class="nb" data-v="0" aria-pressed="true">Versuch 1</button><button class="nb" data-v="1" aria-pressed="false">Versuch 2</button><button class="nb" data-v="2" aria-pressed="false">Versuch 3</button>
+              </div>
+              <div class="dz-uhr"><span class="note">Stoppuhr</span><b id="dzUhr">–:–</b></div>
+            </div>
+            <p class="dz-status" id="dzStatus" aria-live="polite">Hänge die Fühler in die Dosen.</p>
+            <div class="row">
+              <button class="nb voll" id="dzGo">Fühler einhängen</button>
+              <button class="nb" id="dzNeu">Neu starten</button>
+            </div>
+          </div>
+          <div class="stern dz-stern" id="dzStern" hidden>
+            <h3>★ Weiterdenken: andere Lampe</h3>
+            <p class="note">Zu Aufgabe ❷: Eine gleich helle LED sendet kaum Wärmestrahlung aus. Miss noch einmal und vergleiche weiß und Alufolie.</p>
+            <div class="wahl" id="dzLampe"><button class="nb" data-w="gluehlampe" aria-pressed="true">Glühlampe 40 W</button><button class="nb" data-w="led" aria-pressed="false">LED (gleich hell)</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
 </main>
 <script src="data/codes.js"></script>
 <script>
@@ -122,7 +186,7 @@
     h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
     return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
   }
-  var STATIONEN = { flummi: { h: '1xby6yvj5t6', name: 'Der springende Flummi (03A)' } };
+  var STATIONEN = { flummi: { h: '1xby6yvj5t6', name: 'Der springende Flummi (03A)' }, dosen: { h: '17zwmzjt3be', name: 'Dosen im Lampenlicht (10B)' } };
   function ses(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
   var $ = function (id) { return document.getElementById(id); };
 
@@ -130,6 +194,7 @@
     $('gesperrt').hidden = true;
     Object.keys(STATIONEN).forEach(function (s) { $('st-' + s).hidden = s !== id; });
     if (id === 'flummi') Flummi.start();
+    if (id === 'dosen') Dosen.start();
     window.scrollTo(0, 0);
   }
   function zeigeListe() {
@@ -234,6 +299,106 @@
       });
       Array.prototype.forEach.call(document.querySelectorAll('#wUnter button'), function (b) { b.onclick = function () { waehle('wUnter', 'unter', b.dataset.w); }; });
       Array.prototype.forEach.call(document.querySelectorAll('#wBall button'), function (b) { b.onclick = function () { waehle('wBall', 'ball', b.dataset.w); }; });
+    }
+    return { start: start };
+  })();
+  /* ---------------- Station Dosen (10B) ----------------
+     Messkurven aus dem Probelauf 27.12.2026 (Glühlampe 40 W, Blende): ΔT nach 0…10 min.
+     LED: Modellwerte (gleich hell, kaum Wärmestrahlung) – weiß und Alufolie liegen dann fast gleich. */
+  var Dosen = (function () {
+    var KURVE = {
+      gluehlampe: { schwarz: [0, 0.8, 2.3, 4.1, 5.8, 7.4, 8.6, 9.7, 10.5, 11.2, 11.7],
+                    weiss:   [0, 0.3, 1.0, 1.9, 2.8, 3.7, 4.5, 5.1, 5.8, 6.3, 6.6],
+                    alu:     [0, 0.2, 0.7, 1.4, 2.1, 2.7, 3.3, 3.8, 4.3, 4.7, 5.1] },
+      led:        { schwarz: [0, 0.2, 0.6, 1.1, 1.5, 1.9, 2.2, 2.5, 2.7, 2.9, 3.0],
+                    weiss:   [0, 0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.8],
+                    alu:     [0, 0.0, 0.1, 0.2, 0.3, 0.4, 0.4, 0.5, 0.6, 0.6, 0.7] } };
+    var DOSEN = [{ k: 'schwarz', name: 'schwarz' }, { k: 'weiss', name: 'weiß' }, { k: 'alu', name: 'Alufolie' }];
+    var VERSUCHE = [{ raum: 21.3, f: 1.00, off: [0.1, 0.0, -0.4] }, { raum: 20.4, f: 0.95, off: [-0.2, 0.2, 0.1] }, { raum: 22.5, f: 1.05, off: [0.3, -0.3, 0.0] }];
+    var MIN_PRO_S = 0.2, TICK = 100;     // Zeitraffer: 1 min ≈ 5 s
+    var lampe = 'gluehlampe', versuch = 0, phase = 'leer', t = 0, timer = null, halt = 0, gestartet = false, faktor = [1, 1, 1], anzeige = [null, null, null];
+    function interp(arr, x) { if (x <= 0) return 0; if (x >= 10) return arr[10]; var i = Math.floor(x), r = x - i; return arr[i] + (arr[i + 1] - arr[i]) * r; }
+    function neueFaktoren() { faktor = DOSEN.map(function () { return 1 + (Math.random() - 0.5) * 0.06; }); }
+    function wert(i) {
+      var V = VERSUCHE[versuch], basis = V.raum + V.off[i];
+      if (phase === 'angleichen') { var start = 24.6 + i * 0.3; return basis + (start - basis) * Math.exp(-t / 0.45); }
+      if (phase === 'messen' || phase === 'fertig') return basis + interp(KURVE[lampe][DOSEN[i].k], t) * V.f * faktor[i];
+      return null;
+    }
+    function fmt(x) { return x === null ? '––,–' : x.toFixed(1).replace('.', ','); }
+    function uhr() { if (phase === 'leer') return '–:–'; var m = Math.floor(t + 1e-6), s = Math.round((t - m) * 60); if (s === 60) { m++; s = 0; } return m + ':' + (s < 10 ? '0' : '') + s; }
+    function zeichne() {
+      var cx = 240, cy = 188, R = 104, an = phase === 'messen', WI = [-150, -30, 90];
+      var s = '<defs><radialGradient id="dzGlow"><stop offset="0" stop-color="#FFE27A" stop-opacity=".95"/><stop offset=".45" stop-color="#FFD24A" stop-opacity=".45"/><stop offset="1" stop-color="#FFD24A" stop-opacity="0"/></radialGradient>' +
+        '<linearGradient id="dzAlu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F6F8"/><stop offset=".5" stop-color="#B9C2CB"/><stop offset="1" stop-color="#E5E9ED"/></linearGradient></defs>';
+      if (an) s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (lampe === 'led' ? 120 : 150) + '" fill="url(#dzGlow)"/>';
+      // Blende (drei Rahmen in den Lücken)
+      [-90, 30, 150].forEach(function (w) {
+        var a = w * Math.PI / 180, x = cx + 50 * Math.cos(a), y = cy + 50 * Math.sin(a), dx = 27 * Math.cos(a + Math.PI / 2), dy = 27 * Math.sin(a + Math.PI / 2);
+        s += '<line x1="' + (x - dx) + '" y1="' + (y - dy) + '" x2="' + (x + dx) + '" y2="' + (y + dy) + '" stroke="#8E99A4" stroke-width="5" stroke-linecap="round"/>';
+      });
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="17" fill="' + (an ? '#FFE27A' : '#F3EBD0') + '" stroke="#9A7B1E" stroke-width="2"/>';
+      s += '<text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" font-family="Carlito,Calibri,sans-serif" font-size="11" font-weight="700" fill="#5A4510">' + (lampe === 'led' ? 'LED' : 'Lampe') + '</text>';
+      DOSEN.forEach(function (d, i) {
+        var a = WI[i] * Math.PI / 180, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+        var fill = d.k === 'schwarz' ? '#222' : d.k === 'weiss' ? '#FFFFFF' : 'url(#dzAlu)';
+        s += '<circle cx="' + x + '" cy="' + y + '" r="40" fill="' + fill + '" stroke="#55606B" stroke-width="2"/>';
+        s += '<circle cx="' + x + '" cy="' + y + '" r="4" fill="' + (d.k === 'schwarz' ? '#ddd' : '#444') + '"/>';
+        // Anzeige außen
+        var ax = i === 2 ? cx + 130 : cx + (R + 40) * Math.cos(a) * 1.55, ay = i === 2 ? cy + R + 18 : cy + (R + 40) * Math.sin(a) - 30;
+        ax = Math.max(58, Math.min(422, ax)); ay = Math.max(30, Math.min(366, ay));
+        s += '<line x1="' + x + '" y1="' + y + '" x2="' + ax + '" y2="' + ay + '" stroke="#6B7680" stroke-width="1.5" stroke-dasharray="3 3"/>';
+        s += '<rect x="' + (ax - 52) + '" y="' + (ay - 24) + '" width="104" height="48" rx="7" fill="#F2F4F5" stroke="#4A545D" stroke-width="2"/>';
+        s += '<rect x="' + (ax - 44) + '" y="' + (ay - 17) + '" width="88" height="34" rx="3" fill="#C9D7B8"/>';
+        s += '<text x="' + (ax + 30) + '" y="' + (ay + 9) + '" text-anchor="end" font-family="\'Courier New\',monospace" font-size="22" font-weight="700" fill="#1D2A18">' + fmt(anzeige[i]) + '</text>';
+        s += '<text x="' + (ax + 41) + '" y="' + (ay + 8) + '" text-anchor="end" font-family="Carlito,Calibri,sans-serif" font-size="11" fill="#1D2A18">°C</text>';
+        s += '<text x="' + ax + '" y="' + (ay + 38) + '" text-anchor="middle" font-family="Carlito,Calibri,sans-serif" font-size="13" font-weight="700" fill="#10324D">' + d.name + '</text>';
+      });
+      $('dzSzene').innerHTML = s;
+      $('dzUhr').textContent = uhr();
+    }
+    function aktualisiere() {
+      anzeige = DOSEN.map(function (d, i) { var w = wert(i); return w === null ? null : w + (phase === 'messen' ? (Math.random() - 0.5) * 0.08 : 0); });
+      zeichne();
+    }
+    function stopp() { if (timer) { clearInterval(timer); timer = null; } }
+    function status(txt) { $('dzStatus').textContent = txt; }
+    function knopf(txt, voll) { var b = $('dzGo'); b.textContent = txt; b.disabled = !voll; b.className = voll ? 'nb voll' : 'nb'; }
+    function lauf(bis, fertig) {
+      stopp();
+      timer = setInterval(function () {
+        t = Math.min(bis, t + MIN_PRO_S * TICK / 1000);
+        aktualisiere();
+        if (t >= bis - 1e-9) { stopp(); t = bis; anzeige = DOSEN.map(function (d, i) { return wert(i); }); zeichne(); fertig(); }
+      }, TICK);
+    }
+    function weiter() {
+      if (phase === 'leer') {
+        phase = 'angleichen'; t = 0; knopf('Warte …', false); status('Die Fühler passen sich an die Luft in der Dose an (2 min).');
+        lauf(2, function () { phase = 'start'; t = 0; anzeige = DOSEN.map(function (d, i) { var V = VERSUCHE[versuch]; return V.raum + V.off[i]; }); zeichne();
+          $('dzUhr').textContent = '0:00'; status('Alle Dosen sind gleich warm. Lies die Starttemperaturen ab (0 min). Was fällt dir an den Anzeigen auf?'); knopf('Lampe ein', true); });
+        return;
+      }
+      if (phase === 'start' || phase === 'halt') {
+        phase = 'messen'; halt += 2; knopf('läuft …', false); status('Die Lampe ist an. Die Uhr hält bei ' + halt + ' min an.');
+        lauf(halt, function () {
+          if (halt >= 10) { phase = 'fertig'; status('10 min: Lies die letzten Werte ab. Die Lampe ist aus. Rechne auf dem Blatt ΔT aus.'); knopf('fertig', false); zeichne(); return; }
+          phase = 'halt'; status('Halt bei ' + halt + ' min: Lies alle drei Temperaturen ab und trage sie ein.'); knopf('Weiter', true);
+        });
+      }
+    }
+    function neu() { stopp(); phase = 'leer'; t = 0; halt = 0; anzeige = [null, null, null]; neueFaktoren(); knopf('Fühler einhängen', true); status('Hänge die Fühler in die Dosen.'); zeichne(); }
+    function gruppe(sel, fn) {
+      Array.prototype.forEach.call(document.querySelectorAll(sel + ' button'), function (b) {
+        b.onclick = function () { Array.prototype.forEach.call(document.querySelectorAll(sel + ' button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); }); fn(b); };
+      });
+    }
+    function start() {
+      if (gestartet) return; gestartet = true; neueFaktoren(); zeichne();
+      gruppe('#dzVerm', function () { $('dzS2').hidden = false; $('dzStern').hidden = false; });
+      gruppe('#st-dosen .versuche', function (b) { versuch = +b.dataset.v; neu(); });
+      gruppe('#dzLampe', function (b) { lampe = b.dataset.w; $('dzLampeTxt').textContent = lampe === 'led' ? 'LED-Lampe, so hell wie die Glühlampe · alle Dosen gleich weit von der Lampe' : 'Backofenlampe (Glühlampe) 40 W · alle Dosen gleich weit von der Lampe'; neu(); });
+      $('dzGo').onclick = weiter; $('dzNeu').onclick = neu;
     }
     return { start: start };
   })();
