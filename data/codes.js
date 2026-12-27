@@ -86,6 +86,22 @@ window.LOCKS = {
      "Lernkontrolle 2 (DS 15)",
      "index.html",
      true
+    ],
+    [
+     "Phase 1 (DS 6)",
+     "phase1.html"
+    ],
+    [
+     "Phase 2 (DS 9)",
+     "phase2.html"
+    ],
+    [
+     "Phase 3 (DS 13)",
+     "phase3.html"
+    ],
+    [
+     "Phase 4 (DS 15)",
+     "phase4.html"
     ]
    ]
   }

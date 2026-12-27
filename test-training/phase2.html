@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fit für die Lernkontrolle Phase 2 · Energie</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tabs a { font: 700 16px var(--f-text); text-decoration: none; padding: 10px 16px; border-radius: 10px; min-height: 44px; display: inline-flex; align-items: center; border: 2px solid var(--line); color: var(--text); background: var(--surface); }
+  .tabs a[aria-current="page"] { border-color: var(--blue); background: var(--blue); color: #fff; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tabs a[aria-current="page"] { color: #0B1824; } }
+  :root[data-theme="dark"] .tabs a[aria-current="page"] { color: #0B1824; }
+  .facts { display: flex; gap: 8px 20px; flex-wrap: wrap; font-size: 16px; color: var(--muted); }
+  .facts b { color: var(--ink); }
+  .task { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .task-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 14px 20px; border-bottom: 2px solid var(--blue); }
+  .task.star .task-head { border-color: var(--green); }
+  .task-head h2 { font-size: 21px; }
+  .task.star .task-head h2 { color: var(--green-d); }
+  .task-head span { font-size: 15px; color: var(--muted); font-weight: 700; }
+  .task-body { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .task-body p { max-width: 70ch; }
+  .sub { display: grid; grid-template-columns: 36px 1fr; gap: 4px; }
+  .sub b { color: var(--ink); }
+  .sub.star b { color: var(--green-d); }
+  figure { margin: 0; background: #fff; border: 1.5px solid var(--green); border-radius: 10px; padding: 8px; max-width: 640px; }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { font-size: 14px; color: #33475B; padding: 6px 4px 0; }
+  .checks { display: flex; flex-direction: column; gap: 6px; }
+  .checks label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer; font-size: 17px; }
+  .checks input { width: 22px; height: 22px; margin-top: 1px; accent-color: var(--blue); flex: none; }
+  .checks label.right { border-color: var(--green-d); background: var(--mint); }
+  .checks label.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .answer { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .answer input { flex: 1 1 160px; min-width: 0; max-width: 240px; font: 700 20px var(--f-text); padding: 10px 12px; min-height: 50px; border: 2px solid var(--blue); border-radius: 10px; background: var(--surface); color: var(--ink); }
+  .answer .unit { font-size: 19px; font-weight: 700; color: var(--ink); }
+  .fb { font-weight: 700; min-height: 1.4em; }
+  .fb.ok { color: var(--green-d); } .fb.bad { color: var(--bad); } .fb.warn { color: var(--warn); }
+  textarea { font: 17px/1.45 var(--f-text); width: 100%; max-width: 70ch; min-height: 96px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); resize: vertical; }
+  textarea:focus { border-color: var(--blue); outline: none; }
+  details { border: 1.5px solid var(--green); border-radius: 10px; background: var(--mint); }
+  summary { cursor: pointer; padding: 10px 14px; font-weight: 700; color: var(--green-d); min-height: 44px; display: flex; align-items: center; }
+  details > div { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 8px; color: var(--text); }
+  details ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+  .lang { background: var(--sky); border-radius: 10px; padding: 10px 14px; font-size: 16px; }
+  .lang b { color: var(--ink); }
+  .new { font-size: 13px; font-weight: 700; color: var(--blue); }
+  .kettel { display: flex; flex-wrap: wrap; gap: 8px 6px; align-items: center; font-size: 17px; }
+  .kettel .ef { font-weight: 700; padding: 8px 10px; border-radius: 8px; background: #9B7BC8; color: #1f1f1f; border: 1.5px solid #1f1f1f; }
+  .kettel .ef small { font-weight: 400; }
+  .kettel .wd { padding: 8px 10px; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--surface); color: var(--ink); }
+  .kettel .pf { color: var(--blue); font-weight: 700; }
+  .kettel select { font: 700 17px var(--f-text); min-height: 44px; min-width: 76px; padding: 6px 8px; border: 2px solid var(--blue); border-radius: 8px; background: var(--surface); color: var(--ink); }
+  .kettel select.right { border-color: var(--green-d); background: var(--mint); } .kettel select.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  figure.dia { border-color: var(--line); max-width: 560px; overflow-x: auto; }
+  figure.dia svg { display: block; width: 100%; min-width: 320px; height: auto; }
+  .tw { overflow-x: auto; }
+  table.vgl { border-collapse: collapse; font-size: 17px; min-width: 300px; }
+  table.vgl th, table.vgl td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; }
+  table.vgl thead th { background: var(--sky); color: var(--ink); }
+</style>
+</head>
+<body>
+<header class="band band-mini"><div class="wrap"><a class="back" href="../">← Energie</a><h1>Fit für die Lernkontrolle</h1></div></header>
+<main class="wrap">
+  <section class="page-intro">
+    <nav class="tabs" aria-label="Lernkontrolle wählen">
+      <a href="kurztest.html">Lernkontrolle 1 (DS 9)</a>
+      <a href="index.html">Lernkontrolle 2 (DS 15)</a>
+      <a href="phase1.html">Phase 1 (DS 6)</a>
+      <a href="phase2.html" aria-current="page">Phase 2 (DS 9)</a>
+      <a href="phase3.html">Phase 3 (DS 13)</a>
+      <a href="phase4.html">Phase 4 (DS 15)</a>
+    </nav>
+    <h2 style="font-size:26px">Fit für die Lernkontrolle Phase 2</h2>
+    <p>Die Lernkontrolle Phase 2 prüft DS 6–9: Stromkosten, Energielabel, Glühlampe und LED, Faktencheck und Wirkungsgrad. So ähnlich sehen die Aufgaben aus. Bearbeite zuerst selbst – im Heft oder hier – und klappe dann die Lösung auf.</p>
+    <div class="facts"><span><b>etwa 25 Minuten</b> Bearbeitungszeit</span><span><b>14 P + ★ 4 P</b></span><span><b>Taschenrechner</b> und <b>Formelsammlung</b> erlaubt</span><span>Aufgaben mit <b style="color:var(--green-d)">★</b> sind für das erweiterte Niveau</span></div>
+    <p><a href="../checkliste.html#lk1">Checkliste auf der Lernseite →</a> Die Checkliste nur für Phase 2 (09F) bekommst du auf Papier.</p>
+  </section>
+
+  <article class="task">
+    <div class="task-head"><h2>Aufgabe 1: Stromkosten des Fernsehers</h2><span>4 P</span></div>
+    <div class="task-body">
+      <p>Ein Fernseher (P = 120 W) läuft jeden Tag 4 Stunden. Strompreis: 0,37 € pro kWh.</p>
+      <div class="sub"><b>a)</b><span>Berechne die elektrische Energie für ein Jahr (365 Tage) in kWh. (2 P)</span></div>
+      <form class="answer" data-wert="175.2" data-einheit="kWh"><label for="p2a1a">Dein Ergebnis:</label><input id="p2a1a" inputmode="decimal" autocomplete="off"><span class="unit">kWh</span><button class="btn" type="submit">Prüfen</button><span class="fb" aria-live="polite"></span></form>
+      <div class="sub"><b>b)</b><span>Berechne die Stromkosten für ein Jahr. (2 P)</span></div>
+      <form class="answer" data-wert="64.824" data-einheit="€"><label for="p2a1b">Dein Ergebnis:</label><input id="p2a1b" inputmode="decimal" autocomplete="off"><span class="unit">€</span><button class="btn" type="submit">Prüfen</button><span class="fb" aria-live="polite"></span></form>
+      <details><summary>Lösung anzeigen</summary><div>
+        <p><b>a)</b> P = 120 W = 0,12 kW; t = 4 h · 365 = 1460 h; E = P · t = 0,12 kW · 1460 h = <b>175,2 kWh</b></p>
+        <p><b>b)</b> Kosten = 175,2 kWh · 0,37 €/kWh ≈ <b>64,82 €</b></p>
+      </div></details>
+    </div>
+  </article>
+
+  <article class="task">
+    <div class="task-head"><h2>Aufgabe 2: Halogenlampe oder LED?</h2><span>3 P</span></div>
+    <div class="task-body">
+      <p>Die Energieflussdiagramme zeigen eine Halogenlampe und eine LED-Lampe.</p>
+      <figure class="dia" id="p2a2h" data-fluss='{"zu": [["EE", 100]], "steps": [{"name": "Halogenlampe", "out": [["StE", 8, "Strahlungsenergie (Licht)"]], "loss": [["TE", 92]]}], "unit": "%"}' data-cap="<b>Abbildung 1:</b> Halogenlampe"></figure>
+      <figure class="dia" id="p2a2l" data-fluss='{"zu": [["EE", 100]], "steps": [{"name": "LED-Lampe", "out": [["StE", 35, "Strahlungsenergie (Licht)"]], "loss": [["TE", 65]]}], "unit": "%"}' data-cap="<b>Abbildung 2:</b> LED-Lampe"></figure>
+      <div class="sub"><b>a)</b><span>Welche Aussagen stimmen? Kreuze an. (2 P)</span></div>
+      <div class="checks" id="p2a2" data-oktext="Richtig!">
+        <label><input type="checkbox" data-ok="1"> Die LED-Lampe wandelt einen größeren Anteil in Licht um als die Halogenlampe.</label>
+        <label><input type="checkbox" data-ok="0"> Beide Lampen geben gleich viel thermische Energie ab.</label>
+        <label><input type="checkbox" data-ok="1"> Bei der Halogenlampe werden 92 % nicht als Licht genutzt.</label>
+        <label><input type="checkbox" data-ok="0"> Die Halogenlampe erzeugt mehr Energie als sie aufnimmt.</label>
+      </div>
+      <div class="answer"><button class="btn" type="button" data-check="p2a2">Prüfen</button><span class="fb" id="p2a2-fb" aria-live="polite"></span></div>
+      <div class="sub"><b>b)</b><span>Erkläre, warum eine Halogenlampe beim Leuchten sehr heiß wird. (1 P)</span></div>
+      <label class="sr" for="p2a2t">Deine Antwort</label><textarea id="p2a2t" placeholder="Schreibe deine Antwort hier oder ins Heft."></textarea>
+      <details><summary>Lösung anzeigen</summary><div>
+        <p><b>a)</b> Richtig sind: „Die LED-Lampe wandelt einen größeren Anteil in Licht um …“ und „Bei der Halogenlampe werden 92 % nicht als Licht genutzt.“</p>
+        <p><b>b)</b> Die Halogenlampe wandelt 92 % der elektrischen Energie in thermische Energie um. Diese Energie wird an die Lampe und die Umgebung abgegeben, deshalb wird sie heiß.</p>
+      </div></details>
+    </div>
+  </article>
+
+  <article class="task">
+    <div class="task-head"><h2>Aufgabe 3: Energielabel vergleichen</h2><span>3 P</span></div>
+    <div class="task-body">
+      <p>Zwei Kühlschränke im Vergleich. Strompreis: 0,37 € pro kWh.</p>
+      <div class="tw"><table class="vgl"><thead><tr><th></th><th>Kühlschrank A</th><th>Kühlschrank B</th></tr></thead><tbody><tr><th>Energie pro Jahr (Energielabel)</th><td>120 kWh</td><td>210 kWh</td></tr></tbody></table></div>
+      <p>Berechne, wie viel Kühlschrank B im Jahr mehr an Strom kostet.</p>
+      <form class="answer" data-wert="33.3" data-einheit="€"><label for="p2a3">Dein Ergebnis:</label><input id="p2a3" inputmode="decimal" autocomplete="off"><span class="unit">€</span><button class="btn" type="submit">Prüfen</button><span class="fb" aria-live="polite"></span></form>
+      <details><summary>Lösung anzeigen</summary><div>
+        <p>Unterschied: 210 kWh − 120 kWh = 90 kWh (1 P)</p>
+        <p>Mehrkosten: 90 kWh · 0,37 €/kWh = <b>33,30 €</b> pro Jahr (2 P)</p>
+        <p>Auch richtig: beide Kosten einzeln berechnen (A: 44,40 €, B: 77,70 €) und subtrahieren.</p>
+      </div></details>
+    </div>
+  </article>
+
+  <article class="task">
+    <div class="task-head"><h2>Aufgabe 4: Faktencheck</h2><span>4 P</span></div>
+    <div class="task-body">
+      <p>In einem Video heißt es: <b>„Router nachts aus spart 100 € im Jahr!“</b> Ein Router hat P = 8 W und ist nachts 8 Stunden an.</p>
+      <div class="sub"><b>a)</b><span>Berechne, wie viel man in einem Jahr (365 Nächte) wirklich spart. (3 P)</span></div>
+      <form class="answer" data-wert="8.6432" data-einheit="€"><label for="p2a4">Dein Ergebnis:</label><input id="p2a4" inputmode="decimal" autocomplete="off"><span class="unit">€</span><button class="btn" type="submit">Prüfen</button><span class="fb" aria-live="polite"></span></form>
+      <div class="sub"><b>b)</b><span>Beurteile die Aussage aus dem Video. (1 P)</span></div>
+      <label class="sr" for="p2a4t">Deine Antwort</label><textarea id="p2a4t" placeholder="Schreibe deine Antwort hier oder ins Heft."></textarea>
+      <p class="lang"><b>Satzanfänge:</b> „Man spart nur …“ | „Die Aussage ist …, weil …“</p>
+      <details><summary>Lösung anzeigen</summary><div>
+        <p><b>a)</b> E = 0,008 kW · 8 h · 365 = 23,36 kWh (2 P); Kosten = 23,36 kWh · 0,37 €/kWh ≈ <b>8,64 €</b> (1 P)</p>
+        <p><b>b)</b> Die Aussage ist stark übertrieben: Man spart nur etwa 9 € im Jahr, nicht 100 €. (1 P)</p>
+      </div></details>
+    </div>
+  </article>
+
+  <article class="task star">
+    <div class="task-head"><h2>★ Aufgabe 5: Wirkungsgrad der Mikrowelle</h2><span>2 P</span></div>
+    <div class="task-body">
+      <p>Eine Mikrowelle nimmt 0,20 kWh elektrische Energie auf. Davon kommen 0,13 kWh als thermische Energie im Essen an. Berechne den Wirkungsgrad.</p>
+      <form class="answer" data-wert="65" data-einheit="%"><label for="p2a5">Dein Ergebnis:</label><input id="p2a5" inputmode="decimal" autocomplete="off"><span class="unit">%</span><button class="btn" type="submit">Prüfen</button><span class="fb" aria-live="polite"></span></form>
+      <details><summary>Lösung anzeigen</summary><div>
+        <p>η = E<sub>nutz</sub> : E<sub>zu</sub> = 0,13 kWh : 0,20 kWh = 0,65 = <b>65 %</b> (2 P)</p>
+      </div></details>
+    </div>
+  </article>
+
+  <article class="task star">
+    <div class="task-head"><h2>★ Aufgabe 6: Lohnt sich der teurere Kühlschrank?</h2><span>2 P</span></div>
+    <div class="task-body">
+      <p>Kühlschrank A aus Aufgabe 3 kostet beim Kauf 150 € mehr als Kühlschrank B. Berechne, nach wie vielen Jahren sich der Mehrpreis durch die geringeren Stromkosten ausgeglichen hat.</p>
+      <form class="answer" data-wert="4.5045" data-einheit="Jahre"><label for="p2a6">Dein Ergebnis:</label><input id="p2a6" inputmode="decimal" autocomplete="off"><span class="unit">Jahre</span><button class="btn" type="submit">Prüfen</button><span class="fb" aria-live="polite"></span></form>
+      <details><summary>Lösung anzeigen</summary><div>
+        <p>150 € : 33,30 € pro Jahr ≈ <b>4,5 Jahre</b> (2 P)</p>
+        <p>Danach spart Kühlschrank A jedes Jahr 33,30 €.</p>
+      </div></details>
+    </div>
+  </article>
+
+  <section class="page-intro" style="gap:8px">
+    <h2 style="font-size:20px">Weiter üben</h2>
+    <p><a href="../formel-trainer.html#strom">Formel-Trainer: Stromkosten →</a> · <a href="../uebung.html#energielabel">Energielabel lesen →</a> · <a href="../herleitung/rechendreieck.html">Rechendreieck →</a> · <a href="../formel-trainer.html#wirkung">Formel-Trainer: Wirkungsgrad →</a></p>
+  </section>
+</main>
+<script src="../data/site.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/fluss.js"></script>
+<script>
+(function () {
+  var A = window.App, F = window.Fluss.F;
+  var opts = '<option value="">?</option>' + ['CE', 'EE', 'BE', 'LE', 'TE', 'StE', 'SpE'].map(function (k) { return '<option value="' + k + '" title="' + F[k][0] + '">' + k + '</option>'; }).join('');
+  document.querySelectorAll('.kettel select').forEach(function (s) { s.innerHTML = opts; });
+  document.querySelectorAll('figure.dia[data-fluss]').forEach(function (f) {
+    f.innerHTML = Fluss.svg(JSON.parse(f.dataset.fluss)) + '<figcaption>' + f.dataset.cap + '</figcaption>';
+    if (f.dataset.leer) f.querySelectorAll('svg path').forEach(function (p) { p.setAttribute('fill', '#ffffff'); });  /* abbiegender Pfeil ohne Farbe, damit die Farbe nichts verrät */
+  });
+  document.querySelectorAll('[data-kette]').forEach(function (d) { d.innerHTML = Fluss.kette(JSON.parse(d.dataset.kette)); });
+  document.querySelectorAll('[data-check]').forEach(function (b) {
+    b.onclick = function () {
+      var box = document.getElementById(b.dataset.check), fb = document.getElementById(b.dataset.check + '-fb'), ok = 0, n = 0;
+      box.querySelectorAll('input[type=checkbox]').forEach(function (i) {
+        var lab = i.parentNode, should = i.dataset.ok === '1'; n++;
+        lab.classList.remove('right', 'wrong');
+        if (i.checked === should) { if (should) lab.classList.add('right'); ok++; } else lab.classList.add('wrong');
+      });
+      box.querySelectorAll('select').forEach(function (s) {
+        n++; s.classList.remove('right', 'wrong');
+        if (s.value === s.dataset.ok) { ok++; s.classList.add('right'); } else s.classList.add('wrong');
+      });
+      var all = ok === n, sel = box.querySelector('select');
+      fb.className = 'fb ' + (all ? 'ok' : 'bad');
+      fb.textContent = all ? (box.dataset.oktext || 'Richtig!') : (sel ? ok + ' von ' + n + ' richtig. ' : 'Noch nicht ganz. ') + 'Rot markiert ist, was du ändern solltest.';
+    };
+  });
+  document.querySelectorAll('form.answer').forEach(function (f) {
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var x = A.parse(f.querySelector('input').value), w = +f.dataset.wert, fb = f.querySelector('.fb');
+      if (!isFinite(x)) { fb.className = 'fb warn'; fb.textContent = 'Gib eine Zahl ein.'; return; }
+      var close = function (a) { return Math.abs(a - w) <= Math.max(w * 0.015, 0.006); };
+      if (close(x)) { fb.className = 'fb ok'; fb.textContent = 'Richtig! Vergleiche deinen Rechenweg mit der Lösung.'; }
+      else if (close(x * 1000) || close(x / 1000) || close(x * 100) || close(x / 100)) { fb.className = 'fb warn'; fb.textContent = 'Fast! Prüfe Einheit und Kommastelle.'; }
+      else { fb.className = 'fb bad'; fb.textContent = 'Noch nicht. Prüfe deine Rechnung oder klappe die Lösung auf.'; }
+    });
+  });
+})();
+</script>
+
+<!-- STANDARDS.md Abschnitt 4: Seitenfuß -->
+<style>
+.stdfuss{display:block;clear:both;margin:32px 0 0;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));border-top:1px solid rgba(128,128,128,.35);font:12.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:inherit;text-align:left;position:relative;z-index:1}
+.stdfuss *{box-sizing:border-box}
+.stdfuss p{margin:0 0 8px;max-width:72ch}
+.stdfuss .stdfuss-row{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center}
+.stdfuss .stdfuss-row button{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:5px 0;min-height:30px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.stdfuss .stdfuss-row button::before{content:"";border:4.5px solid transparent;border-left:6px solid currentColor;border-right:0;transition:transform .15s}
+.stdfuss .stdfuss-row button[aria-expanded="true"]::before{transform:rotate(90deg)}
+.stdfuss .stdfuss-row button[aria-expanded="true"]{text-decoration:underline;text-underline-offset:3px}
+.stdfuss .stdfuss-panel{max-width:72ch;margin-top:4px}
+.stdfuss .stdfuss-panel[hidden]{display:none}
+.stdfuss ul{margin:4px 0 8px;padding-left:20px}
+.stdfuss li{margin:3px 0}
+.stdfuss a{color:inherit;text-decoration:underline}
+.stdfuss .stdfuss-hint{opacity:.75;font-size:12px}
+</style>
+<footer class="stdfuss" lang="de">
+<p>Eigenes Unterrichtsmaterial. Kein offizielles Material der Bremer Bildungsbehörde. Dein Fortschritt wird nur in diesem Browser gespeichert.</p>
+<div class="stdfuss-row">
+<button type="button" aria-expanded="false" aria-controls="stdfuss-p1">Datenschutz</button>
+<button type="button" aria-expanded="false" aria-controls="stdfuss-p2">Impressum</button>
+<button type="button" aria-expanded="false" aria-controls="stdfuss-p3">Schriftlizenzen</button>
+</div>
+<div class="stdfuss-panel" id="stdfuss-p1" hidden>
+<ul>
+<li><b>Keine Datensammlung:</b> Diese Seite erhebt keine personenbezogenen Daten. Keine Anmeldung, keine Cookies, kein Tracking, keine Formulare, die Daten verschicken.</li>
+<li><b>Speicherung nur im Browser:</b> Fortschritt und Eingaben werden höchstens im Speicher deines Browsers auf diesem Gerät abgelegt (localStorage) und nicht übertragen. Du kannst sie in den Einstellungen deines Browsers löschen.</li>
+<li><b>Hosting:</b> Die Seite liegt bei GitHub Pages (GitHub, Inc., USA). GitHub verarbeitet beim Aufruf technisch notwendige Daten wie deine IP-Adresse. <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a></li>
+<li><b>Nichts von fremden Servern:</b> Schriften, Skripte und Bilder werden von dieser Seite selbst geladen.</li>
+<li><b>Deine Rechte:</b> Nach der DSGVO hast du das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung sowie auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.</li>
+<li><b>Verantwortlich:</b> siehe Impressum.</li>
+<li><b>Datenschutzbeauftragter:</b> datenschutz nord GmbH, Konsul-Smidt-Straße 88, 28217 Bremen, office@datenschutz-nord.de</li>
+</ul> <a href="../datenschutz.html">Ausführliche Fassung</a>
+</div>
+<div class="stdfuss-panel" id="stdfuss-p2" hidden>
+<p><b>Oberschule an der Hermannsburg</b><br>Hermannsburg 32f<br>28259 Bremen<br>E-Mail: 505@schule.bremen.de</p>
+<p>Vertreten durch den Schulleiter Achim Kaschub</p>
+</div>
+<div class="stdfuss-panel" id="stdfuss-p3" hidden>
+<p>Alle Schriften werden von dieser Seite selbst geladen, ohne Verbindung zu Google oder anderen Schriftdiensten. Sie stehen unter der SIL Open Font License 1.1 und wurden nicht verändert.</p>
+<ul><li><b>Carlito</b> – Copyright 2013 The Carlito Project Authors, with Reserved Font Name &quot;Carlito&quot;</li><li><b>Caveat</b> – Copyright 2014 The Caveat Project Authors</li><li><b>Comic Neue</b> – Copyright 2014 The Comic Neue Project Authors</li><li><b>Big Shoulders Display</b> – Copyright 2019 The Big Shoulders Project Authors</li><li><b>Big Shoulders Stencil Display</b> – Copyright 2019 The Big Shoulders Project Authors</li><li><b>IBM Plex Sans</b> – Copyright © 2017 IBM Corp. with Reserved Font Name &quot;Plex&quot;</li><li><b>IBM Plex Mono</b> – Copyright © 2017 IBM Corp. with Reserved Font Name &quot;Plex&quot;</li><li><b>Barlow Condensed</b> – Copyright 2017 The Barlow Project Authors</li><li><b>JetBrains Mono</b> – Copyright 2020 The JetBrains Mono Project Authors</li><li><b>Source Sans 3</b> – Copyright 2010-2024 Adobe, with Reserved Font Name &#x27;Source&#x27;. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries.</li></ul>
+<a href="../assets/fonts/LIZENZEN.txt" target="_blank" rel="noopener">Vollständiger Lizenztext</a> (öffnet in neuem Tab)
+</div>
+<noscript><style>.stdfuss .stdfuss-panel[hidden]{display:block}.stdfuss .stdfuss-row{display:none}</style></noscript>
+<script>(function(){var b=document.querySelectorAll('.stdfuss-row button');b.forEach(function(x){x.addEventListener('click',function(){var on=x.getAttribute('aria-expanded')!=='true';b.forEach(function(y){y.setAttribute('aria-expanded','false');document.getElementById(y.getAttribute('aria-controls')).hidden=true;});if(on){x.setAttribute('aria-expanded','true');document.getElementById(x.getAttribute('aria-controls')).hidden=false;}});});})();</script>
+</footer>
+<script src="../assets/vollbild.js"></script>
+</body>
+</html>

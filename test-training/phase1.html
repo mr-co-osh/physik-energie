@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fit für die Lernkontrolle Phase 1 · Energie</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tabs a { font: 700 16px var(--f-text); text-decoration: none; padding: 10px 16px; border-radius: 10px; min-height: 44px; display: inline-flex; align-items: center; border: 2px solid var(--line); color: var(--text); background: var(--surface); }
+  .tabs a[aria-current="page"] { border-color: var(--blue); background: var(--blue); color: #fff; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tabs a[aria-current="page"] { color: #0B1824; } }
+  :root[data-theme="dark"] .tabs a[aria-current="page"] { color: #0B1824; }
+  .facts { display: flex; gap: 8px 20px; flex-wrap: wrap; font-size: 16px; color: var(--muted); }
+  .facts b { color: var(--ink); }
+  .task { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .task-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 14px 20px; border-bottom: 2px solid var(--blue); }
+  .task.star .task-head { border-color: var(--green); }
+  .task-head h2 { font-size: 21px; }
+  .task.star .task-head h2 { color: var(--green-d); }
+  .task-head span { font-size: 15px; color: var(--muted); font-weight: 700; }
+  .task-body { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .task-body p { max-width: 70ch; }
+  .sub { display: grid; grid-template-columns: 36px 1fr; gap: 4px; }
+  .sub b { color: var(--ink); }
+  .sub.star b { color: var(--green-d); }
+  figure { margin: 0; background: #fff; border: 1.5px solid var(--green); border-radius: 10px; padding: 8px; max-width: 640px; }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { font-size: 14px; color: #33475B; padding: 6px 4px 0; }
+  .checks { display: flex; flex-direction: column; gap: 6px; }
+  .checks label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer; font-size: 17px; }
+  .checks input { width: 22px; height: 22px; margin-top: 1px; accent-color: var(--blue); flex: none; }
+  .checks label.right { border-color: var(--green-d); background: var(--mint); }
+  .checks label.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .answer { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .answer input { flex: 1 1 160px; min-width: 0; max-width: 240px; font: 700 20px var(--f-text); padding: 10px 12px; min-height: 50px; border: 2px solid var(--blue); border-radius: 10px; background: var(--surface); color: var(--ink); }
+  .answer .unit { font-size: 19px; font-weight: 700; color: var(--ink); }
+  .fb { font-weight: 700; min-height: 1.4em; }
+  .fb.ok { color: var(--green-d); } .fb.bad { color: var(--bad); } .fb.warn { color: var(--warn); }
+  textarea { font: 17px/1.45 var(--f-text); width: 100%; max-width: 70ch; min-height: 96px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); resize: vertical; }
+  textarea:focus { border-color: var(--blue); outline: none; }
+  details { border: 1.5px solid var(--green); border-radius: 10px; background: var(--mint); }
+  summary { cursor: pointer; padding: 10px 14px; font-weight: 700; color: var(--green-d); min-height: 44px; display: flex; align-items: center; }
+  details > div { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 8px; color: var(--text); }
+  details ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+  .lang { background: var(--sky); border-radius: 10px; padding: 10px 14px; font-size: 16px; }
+  .lang b { color: var(--ink); }
+  .new { font-size: 13px; font-weight: 700; color: var(--blue); }
+  .kettel { display: flex; flex-wrap: wrap; gap: 8px 6px; align-items: center; font-size: 17px; }
+  .kettel .ef { font-weight: 700; padding: 8px 10px; border-radius: 8px; background: #9B7BC8; color: #1f1f1f; border: 1.5px solid #1f1f1f; }
+  .kettel .ef small { font-weight: 400; }
+  .kettel .wd { padding: 8px 10px; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--surface); color: var(--ink); }
+  .kettel .pf { color: var(--blue); font-weight: 700; }
+  .kettel select { font: 700 17px var(--f-text); min-height: 44px; min-width: 76px; padding: 6px 8px; border: 2px solid var(--blue); border-radius: 8px; background: var(--surface); color: var(--ink); }
+  .kettel select.right { border-color: var(--green-d); background: var(--mint); } .kettel select.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  figure.dia { border-color: var(--line); max-width: 560px; overflow-x: auto; }
+  figure.dia svg { display: block; width: 100%; min-width: 320px; height: auto; }
+  .tw { overflow-x: auto; }
+  table.vgl { border-collapse: collapse; font-size: 17px; min-width: 300px; }
+  table.vgl th, table.vgl td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; }
+  table.vgl thead th { background: var(--sky); color: var(--ink); }
+</style>
+</head>
+<body>
+<header class="band band-mini"><div class="wrap"><a class="back" href="../">← Energie</a><h1>Fit für die Lernkontrolle</h1></div></header>
+<main class="wrap">
+  <section class="page-intro">
+    <nav class="tabs" aria-label="Lernkontrolle wählen">
+      <a href="kurztest.html">Lernkontrolle 1 (DS 9)</a>
+      <a href="index.html">Lernkontrolle 2 (DS 15)</a>
+      <a href="phase1.html" aria-current="page">Phase 1 (DS 6)</a>
+      <a href="phase2.html">Phase 2 (DS 9)</a>
+      <a href="phase3.html">Phase 3 (DS 13)</a>
+      <a href="phase4.html">Phase 4 (DS 15)</a>
+    </nav>
+    <h2 style="font-size:26px">Fit für die Lernkontrolle Phase 1</h2>
+    <p>Die Lernkontrolle Phase 1 prüft DS 1–5: Energieformen, Energieumwandlungsketten, Energieflussdiagramme, Energieerhaltung und Lageenergie. So ähnlich sehen die Aufgaben aus. Bearbeite zuerst selbst – im Heft oder hier – und klappe dann die Lösung auf.</p>
+    <div class="facts"><span><b>etwa 25 Minuten</b> Bearbeitungszeit</span><span><b>14 P + ★ 4 P</b></span><span><b>Taschenrechner</b> und <b>Formelsammlung</b> erlaubt</span><span>Aufgaben mit <b style="color:var(--green-d)">★</b> sind für das erweiterte Niveau</span></div>
+    <p><a href="../checkliste.html#lk1">Checkliste auf der Lernseite →</a> Die Checkliste nur für Phase 1 (06C) bekommst du auf Papier.</p>
+  </section>
+
+  <article class="task">
+    <div class="task-head"><h2>Aufgabe 1: Alltag oder Physik?</h2><span>4 P</span></div>
+    <div class="task-body">
+      <p>Welche Sätze verwenden den Begriff Energie <b>nicht</b> im physikalischen Sinn? Kreuze an.</p>
+      <div class="checks" id="p1a1" data-oktext="Richtig! Beide Sätze sind Alltagssprache.">
+        <label><input type="checkbox" data-ok="1"> „Nach dem Sport bin ich total energielos.“</label>
+        <label><input type="checkbox" data-ok="0"> „Ein Wasserkraftwerk wandelt Bewegungsenergie in elektrische Energie um.“</label>
+        <label><input type="checkbox" data-ok="1"> „Die Heizung erzeugt Energie.“</label>
+        <label><input type="checkbox" data-ok="0"> „Ein gespannter Bogen hat Spannenergie.“</label>
+      </div>
+      <div class="answer"><button class="btn" type="button" data-check="p1a1">Prüfen</button><span class="fb" id="p1a1-fb" aria-live="polite"></span></div>
+      <p>Formuliere einen der angekreuzten Sätze physikalisch korrekt.</p>
+      <label class="sr" for="p1a1t">Deine Antwort</label><textarea id="p1a1t" placeholder="Schreibe deine Antwort hier oder ins Heft."></textarea>
+      <p class="lang"><b>Satzanfänge:</b> „Die … Energie wird in … umgewandelt.“ | „Die Heizung wandelt … in … um.“</p>
+      <details><summary>Lösung anzeigen</summary><div>
+        <p>Angekreuzt: „Nach dem Sport bin ich total energielos.“ und „Die Heizung erzeugt Energie.“ (je 1 P)</p>
+        <p>Zum Beispiel: „Die Heizung wandelt chemische Energie (Gas) in thermische Energie um.“ oder „Beim Sport habe ich chemische Energie in Bewegungsenergie und thermische Energie umgewandelt.“ (2 P)</p>
+      </div></details>
+    </div>
+  </article>
+
+  <article class="task">
+    <div class="task-head"><h2>Aufgabe 2: Energieumwandlungskette Taschenlampe</h2><span>3 P</span></div>
+    <div class="task-body">
+      <p>In einer Taschenlampe versorgt eine Batterie die Lampe. Ergänze die Energieformen mit ihren Abkürzungen.</p>
+      <div class="kettel" id="p1a2">
+        <span class="ef">CE <small>(Batterie)</small></span><span class="pf">→</span><span class="wd">Batterie</span><span class="pf">→</span><label class="sr" for="p1a2-4">Energieform nach der Batterie</label><select id="p1a2-4" data-ok="EE"></select><span class="pf">→</span><span class="wd">Lampe</span><span class="pf">→</span><label class="sr" for="p1a2-8">genutzte Energieform am Ende</label><select id="p1a2-8" data-ok="StE"></select><span>&nbsp;| nicht genutzt:</span><label class="sr" for="p1a2-10">nicht genutzte Energieform</label><select id="p1a2-10" data-ok="TE"></select>
+      </div>
+      <div class="answer"><button class="btn" type="button" data-check="p1a2">Prüfen</button><span class="fb" id="p1a2-fb" aria-live="polite"></span></div>
+      <details><summary>Lösung anzeigen</summary><div>
+        <div class="kette" data-kette='["CE", "chemische Energie (Batterie)", [["Batterie", "EE", ""], ["Lampe", "StE", "Strahlungsenergie (Licht)"]]]'></div>
+        <p>Nicht genutzt wird thermische Energie (TE): Lampe und Batterie werden warm. (je 1 P)</p>
+      </div></details>
+    </div>
+  </article>
+
+  <article class="task">
+    <div class="task-head"><h2>Aufgabe 3: Energieflussdiagramm Elektromotor</h2><span>3 P</span></div>
+    <div class="task-body">
+      <p>Das Energieflussdiagramm zeigt einen Elektromotor, zum Beispiel in einem Akkuschrauber.</p>
+      <figure class="dia" id="p1a3" data-fluss='{"zu": [["EE", 100]], "steps": [{"name": "Elektromotor", "out": [["BE", 75, "Bewegungsenergie"]], "loss": [["TE", 25, "thermische Energie", "? %"]]}], "unit": "%"}' data-cap="<b>Abbildung:</b> Energieflussdiagramm eines Elektromotors"></figure>
+      <div class="sub"><b>a)</b><span>Welche Energieform ist die genutzte Energie? (1 P)</span></div>
+      <div class="sub"><b>b)</b><span>Wie viel Prozent werden als thermische Energie abgegeben? (1 P)</span></div>
+      <form class="answer" data-wert="25" data-einheit="%"><label for="p1a3b">Dein Ergebnis:</label><input id="p1a3b" inputmode="decimal" autocomplete="off"><span class="unit">%</span><button class="btn" type="submit">Prüfen</button><span class="fb" aria-live="polite"></span></form>
+      <div class="sub"><b>c)</b><span>Begründe mit dem Energieerhaltungssatz, warum die beiden Pfeile rechts zusammen so breit sind wie der Pfeil links. (1 P)</span></div>
+      <label class="sr" for="p1a3c">Deine Antwort</label><textarea id="p1a3c" placeholder="Schreibe deine Antwort hier oder ins Heft."></textarea>
+      <details><summary>Lösung anzeigen</summary><div>
+        <p><b>a)</b> Bewegungsenergie (BE).</p>
+        <p><b>b)</b> 100 % − 75 % = 25 %.</p>
+        <p><b>c)</b> Energie geht nicht verloren: Die zugeführte elektrische Energie ist genauso groß wie die genutzte und die nicht genutzte Energie zusammen.</p>
+      </div></details>
+    </div>
+  </article>
+
+  <article class="task">
+    <div class="task-head"><h2>Aufgabe 4: Lageenergie</h2><span>4 P</span></div>
+    <div class="task-body">
+      <p>Du trägst deinen Rucksack (m = 8 kg) in den 3. Stock, 9 m hoch. Berechne die Lageenergie, die der Rucksack dabei gewinnt. Notiere gegeben – gesucht – Formel – Rechnung – Antwortsatz.</p>
+      <form class="answer" data-wert="706.32" data-einheit="J"><label for="p1a4">Dein Ergebnis:</label><input id="p1a4" inputmode="decimal" autocomplete="off"><span class="unit">J</span><button class="btn" type="submit">Prüfen</button><span class="fb" aria-live="polite"></span></form>
+      <details><summary>Lösung anzeigen</summary><div>
+        <p><b>gegeben:</b> m = 8 kg; h = 9 m; g = 9,81 m/s² | <b>gesucht:</b> E<sub>pot</sub> (1 P)</p>
+        <p>E<sub>pot</sub> = m · g · h (1 P) = 8 kg · 9,81 m/s² · 9 m = 706,32 J ≈ <b>706 J</b> (1 P)</p>
+        <p><b>Antwort:</b> Der Rucksack gewinnt etwa 706 J Lageenergie. (1 P)</p>
+      </div></details>
+    </div>
+  </article>
+
+  <article class="task star">
+    <div class="task-head"><h2>★ Aufgabe 5: Wie hoch steht der Blumentopf?</h2><span>2 P</span></div>
+    <div class="task-body">
+      <p>Ein Blumentopf (m = 2 kg) steht auf einem Regal. Seine Lageenergie beträgt 58,86 J. Stelle E<sub>pot</sub> = m · g · h nach h um und berechne die Höhe.</p>
+      <form class="answer" data-wert="3" data-einheit="m"><label for="p1a5">Dein Ergebnis:</label><input id="p1a5" inputmode="decimal" autocomplete="off"><span class="unit">m</span><button class="btn" type="submit">Prüfen</button><span class="fb" aria-live="polite"></span></form>
+      <details><summary>Lösung anzeigen</summary><div>
+        <p>h = E<sub>pot</sub> : (m · g) (1 P)</p>
+        <p>h = 58,86 J : (2 kg · 9,81 m/s²) = 58,86 J : 19,62 N = <b>3 m</b> (1 P)</p>
+      </div></details>
+    </div>
+  </article>
+
+  <article class="task star">
+    <div class="task-head"><h2>★ Aufgabe 6: Wie schnell ist der Stein?</h2><span>2 P</span></div>
+    <div class="task-body">
+      <p>Ein Stein fällt aus 5 m Höhe. Berechne mit der Formelsammlung, wie schnell er unten ist, wenn man den Luftwiderstand vernachlässigt.</p>
+      <form class="answer" data-wert="9.905" data-einheit="m/s"><label for="p1a6">Dein Ergebnis:</label><input id="p1a6" inputmode="decimal" autocomplete="off"><span class="unit">m/s</span><button class="btn" type="submit">Prüfen</button><span class="fb" aria-live="polite"></span></form>
+      <details><summary>Lösung anzeigen</summary><div>
+        <p>Unten ist die ganze Lageenergie in Bewegungsenergie umgewandelt: E<sub>kin</sub> = E<sub>pot</sub>. (1 P)</p>
+        <p>v = <span class="rad"><span class="rad-s">√</span><span class="rad-b">2 · g · h</span></span> = <span class="rad"><span class="rad-s">√</span><span class="rad-b">2 · 9,81 m/s² · 5 m</span></span> = <span class="rad"><span class="rad-s">√</span><span class="rad-b">98,1 m²/s²</span></span> ≈ <b>9,9 m/s</b> (1 P)</p>
+      </div></details>
+    </div>
+  </article>
+
+  <section class="page-intro" style="gap:8px">
+    <h2 style="font-size:20px">Weiter üben</h2>
+    <p><a href="../uebung.html#alltag-physik">Alltag oder Physik? →</a> · <a href="../uebung.html#umwandlungsketten">Umwandlungsketten →</a> · <a href="../uebung.html#flussdiagramm">Energieflussdiagramm →</a> · <a href="../formel-trainer.html#berechnen">Formel-Trainer: Lageenergie →</a></p>
+  </section>
+</main>
+<script src="../data/site.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/fluss.js"></script>
+<script>
+(function () {
+  var A = window.App, F = window.Fluss.F;
+  var opts = '<option value="">?</option>' + ['CE', 'EE', 'BE', 'LE', 'TE', 'StE', 'SpE'].map(function (k) { return '<option value="' + k + '" title="' + F[k][0] + '">' + k + '</option>'; }).join('');
+  document.querySelectorAll('.kettel select').forEach(function (s) { s.innerHTML = opts; });
+  document.querySelectorAll('figure.dia[data-fluss]').forEach(function (f) {
+    f.innerHTML = Fluss.svg(JSON.parse(f.dataset.fluss)) + '<figcaption>' + f.dataset.cap + '</figcaption>';
+    if (f.dataset.leer) f.querySelectorAll('svg path').forEach(function (p) { p.setAttribute('fill', '#ffffff'); });  /* abbiegender Pfeil ohne Farbe, damit die Farbe nichts verrät */
+  });
+  document.querySelectorAll('[data-kette]').forEach(function (d) { d.innerHTML = Fluss.kette(JSON.parse(d.dataset.kette)); });
+  document.querySelectorAll('[data-check]').forEach(function (b) {
+    b.onclick = function () {
+      var box = document.getElementById(b.dataset.check), fb = document.getElementById(b.dataset.check + '-fb'), ok = 0, n = 0;
+      box.querySelectorAll('input[type=checkbox]').forEach(function (i) {
+        var lab = i.parentNode, should = i.dataset.ok === '1'; n++;
+        lab.classList.remove('right', 'wrong');
+        if (i.checked === should) { if (should) lab.classList.add('right'); ok++; } else lab.classList.add('wrong');
+      });
+      box.querySelectorAll('select').forEach(function (s) {
+        n++; s.classList.remove('right', 'wrong');
+        if (s.value === s.dataset.ok) { ok++; s.classList.add('right'); } else s.classList.add('wrong');
+      });
+      var all = ok === n, sel = box.querySelector('select');
+      fb.className = 'fb ' + (all ? 'ok' : 'bad');
+      fb.textContent = all ? (box.dataset.oktext || 'Richtig!') : (sel ? ok + ' von ' + n + ' richtig. ' : 'Noch nicht ganz. ') + 'Rot markiert ist, was du ändern solltest.';
+    };
+  });
+  document.querySelectorAll('form.answer').forEach(function (f) {
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var x = A.parse(f.querySelector('input').value), w = +f.dataset.wert, fb = f.querySelector('.fb');
+      if (!isFinite(x)) { fb.className = 'fb warn'; fb.textContent = 'Gib eine Zahl ein.'; return; }
+      var close = function (a) { return Math.abs(a - w) <= Math.max(w * 0.015, 0.006); };
+      if (close(x)) { fb.className = 'fb ok'; fb.textContent = 'Richtig! Vergleiche deinen Rechenweg mit der Lösung.'; }
+      else if (close(x * 1000) || close(x / 1000) || close(x * 100) || close(x / 100)) { fb.className = 'fb warn'; fb.textContent = 'Fast! Prüfe Einheit und Kommastelle.'; }
+      else { fb.className = 'fb bad'; fb.textContent = 'Noch nicht. Prüfe deine Rechnung oder klappe die Lösung auf.'; }
+    });
+  });
+})();
+</script>
+
+<!-- STANDARDS.md Abschnitt 4: Seitenfuß -->
+<style>
+.stdfuss{display:block;clear:both;margin:32px 0 0;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));border-top:1px solid rgba(128,128,128,.35);font:12.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:inherit;text-align:left;position:relative;z-index:1}
+.stdfuss *{box-sizing:border-box}
+.stdfuss p{margin:0 0 8px;max-width:72ch}
+.stdfuss .stdfuss-row{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center}
+.stdfuss .stdfuss-row button{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:5px 0;min-height:30px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.stdfuss .stdfuss-row button::before{content:"";border:4.5px solid transparent;border-left:6px solid currentColor;border-right:0;transition:transform .15s}
+.stdfuss .stdfuss-row button[aria-expanded="true"]::before{transform:rotate(90deg)}
+.stdfuss .stdfuss-row button[aria-expanded="true"]{text-decoration:underline;text-underline-offset:3px}
+.stdfuss .stdfuss-panel{max-width:72ch;margin-top:4px}
+.stdfuss .stdfuss-panel[hidden]{display:none}
+.stdfuss ul{margin:4px 0 8px;padding-left:20px}
+.stdfuss li{margin:3px 0}
+.stdfuss a{color:inherit;text-decoration:underline}
+.stdfuss .stdfuss-hint{opacity:.75;font-size:12px}
+</style>
+<footer class="stdfuss" lang="de">
+<p>Eigenes Unterrichtsmaterial. Kein offizielles Material der Bremer Bildungsbehörde. Dein Fortschritt wird nur in diesem Browser gespeichert.</p>
+<div class="stdfuss-row">
+<button type="button" aria-expanded="false" aria-controls="stdfuss-p1">Datenschutz</button>
+<button type="button" aria-expanded="false" aria-controls="stdfuss-p2">Impressum</button>
+<button type="button" aria-expanded="false" aria-controls="stdfuss-p3">Schriftlizenzen</button>
+</div>
+<div class="stdfuss-panel" id="stdfuss-p1" hidden>
+<ul>
+<li><b>Keine Datensammlung:</b> Diese Seite erhebt keine personenbezogenen Daten. Keine Anmeldung, keine Cookies, kein Tracking, keine Formulare, die Daten verschicken.</li>
+<li><b>Speicherung nur im Browser:</b> Fortschritt und Eingaben werden höchstens im Speicher deines Browsers auf diesem Gerät abgelegt (localStorage) und nicht übertragen. Du kannst sie in den Einstellungen deines Browsers löschen.</li>
+<li><b>Hosting:</b> Die Seite liegt bei GitHub Pages (GitHub, Inc., USA). GitHub verarbeitet beim Aufruf technisch notwendige Daten wie deine IP-Adresse. <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a></li>
+<li><b>Nichts von fremden Servern:</b> Schriften, Skripte und Bilder werden von dieser Seite selbst geladen.</li>
+<li><b>Deine Rechte:</b> Nach der DSGVO hast du das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung sowie auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.</li>
+<li><b>Verantwortlich:</b> siehe Impressum.</li>
+<li><b>Datenschutzbeauftragter:</b> datenschutz nord GmbH, Konsul-Smidt-Straße 88, 28217 Bremen, office@datenschutz-nord.de</li>
+</ul> <a href="../datenschutz.html">Ausführliche Fassung</a>
+</div>
+<div class="stdfuss-panel" id="stdfuss-p2" hidden>
+<p><b>Oberschule an der Hermannsburg</b><br>Hermannsburg 32f<br>28259 Bremen<br>E-Mail: 505@schule.bremen.de</p>
+<p>Vertreten durch den Schulleiter Achim Kaschub</p>
+</div>
+<div class="stdfuss-panel" id="stdfuss-p3" hidden>
+<p>Alle Schriften werden von dieser Seite selbst geladen, ohne Verbindung zu Google oder anderen Schriftdiensten. Sie stehen unter der SIL Open Font License 1.1 und wurden nicht verändert.</p>
+<ul><li><b>Carlito</b> – Copyright 2013 The Carlito Project Authors, with Reserved Font Name &quot;Carlito&quot;</li><li><b>Caveat</b> – Copyright 2014 The Caveat Project Authors</li><li><b>Comic Neue</b> – Copyright 2014 The Comic Neue Project Authors</li><li><b>Big Shoulders Display</b> – Copyright 2019 The Big Shoulders Project Authors</li><li><b>Big Shoulders Stencil Display</b> – Copyright 2019 The Big Shoulders Project Authors</li><li><b>IBM Plex Sans</b> – Copyright © 2017 IBM Corp. with Reserved Font Name &quot;Plex&quot;</li><li><b>IBM Plex Mono</b> – Copyright © 2017 IBM Corp. with Reserved Font Name &quot;Plex&quot;</li><li><b>Barlow Condensed</b> – Copyright 2017 The Barlow Project Authors</li><li><b>JetBrains Mono</b> – Copyright 2020 The JetBrains Mono Project Authors</li><li><b>Source Sans 3</b> – Copyright 2010-2024 Adobe, with Reserved Font Name &#x27;Source&#x27;. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries.</li></ul>
+<a href="../assets/fonts/LIZENZEN.txt" target="_blank" rel="noopener">Vollständiger Lizenztext</a> (öffnet in neuem Tab)
+</div>
+<noscript><style>.stdfuss .stdfuss-panel[hidden]{display:block}.stdfuss .stdfuss-row{display:none}</style></noscript>
+<script>(function(){var b=document.querySelectorAll('.stdfuss-row button');b.forEach(function(x){x.addEventListener('click',function(){var on=x.getAttribute('aria-expanded')!=='true';b.forEach(function(y){y.setAttribute('aria-expanded','false');document.getElementById(y.getAttribute('aria-controls')).hidden=true;});if(on){x.setAttribute('aria-expanded','true');document.getElementById(x.getAttribute('aria-controls')).hidden=false;}});});})();</script>
+</footer>
+<script src="../assets/vollbild.js"></script>
+</body>
+</html>
